@@ -1,0 +1,44 @@
+<main class="login-page">
+  <section class="login-card">
+    <p class="render-probe">Si ves esto, Angular sí está renderizando.</p>
+
+    <div class="brand">
+      <span class="brand-icon">L</span>
+      <span class="brand-name">Localia</span>
+    </div>
+
+    <h1>Ingresá a tu cuenta</h1>
+
+    <p class="description">
+      Administrá tu negocio y compartí tu lista de precios
+      mediante un enlace público y código QR.
+    </p>
+
+    <div class="google-container">
+      <div #googleButton></div>
+    </div>
+
+    @if (loading) {
+      <p class="status-message">
+        Iniciando sesión...
+      </p>
+    }
+
+    @if (loginSuccessful) {
+      <p class="success-message">
+        Inicio de sesión correcto.
+      </p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-message">
+        {{ errorMessage }}
+      </p>
+    }
+
+    <p class="legal-text">
+      Al continuar, aceptás los términos y la política de
+      privacidad de Localia.
+    </p>
+  </section>
+</main>
