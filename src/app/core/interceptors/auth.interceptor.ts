@@ -1,6 +1,12 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const isAuthRequest = request.url.includes('/auth/');
+
+  if (isAuthRequest) {
+    return next(request);
+  }
+
   const token = localStorage.getItem('access_token');
 
   if (!token) {

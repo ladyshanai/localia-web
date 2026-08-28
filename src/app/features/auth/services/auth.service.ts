@@ -3,7 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
-import { AuthResponse } from '../../../core/models/auth-response';
+import { AuthResponse } from '../models/auth-response';
+import { UserResponse } from '../models/user-response';
 import { GoogleLoginRequest } from '../../../core/models/google-login-request';
 
 @Injectable({
@@ -12,6 +13,9 @@ import { GoogleLoginRequest } from '../../../core/models/google-login-request';
 export class AuthService {
   private readonly http = inject(HttpClient);
 
+  private readonly TOKEN_KEY = 'access_token';
+  private readonly USER_KEY = 'auth_user';
+
   loginWithGoogle(credential: string): Observable<AuthResponse> {
     const request: GoogleLoginRequest = { credential };
 
@@ -19,34 +23,67 @@ export class AuthService {
       .post<AuthResponse>(`${environment.apiUrl}/auth/google`, request)
       .pipe(
         tap((response) => {
-          localStorage.setItem('access_token', response.token);
-          localStorage.setItem('auth_user', JSON.stringify(response.user));
+          this.saveSession(response);
         })
       );
   }
 
-  getToken(): string | null {
-    return localStorage.getItem('access_token');
+  saveSession(response: AuthResponse): void {
+    localStorage.setItem(this.TOKEN_KEY, response.token);
+    localStorage.setItem(this.USER_KEY, JSON.stringify(response.user));
   }
 
-  getUser(): AuthResponse['user'] | null {
-    const savedUser = localStorage.getItem('auth_user');
+  getToken(): string | null {
+    return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  getCurrentUser(): UserResponse | null {
+    const savedUser = localStorage.getItem(this.USER_KEY);
 
     if (!savedUser) {
       return null;
     }
 
     try {
-      return JSON.parse(savedUser) as AuthResponse['user'];
+      return JSON.parse(savedUser) as UserResponse;
     } catch {
-      localStorage.removeItem('auth_user');
+      localStorage.removeItem(this.USER_KEY);
       return null;
     }
   }
 
+  isAuthenticated(): boolean {
+    const token = this.getToken();
+
+    if (!token) {
+      return false;
+    }
+
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const expiration = payload.exp;
+
+      if (!expiration) {
+        return false;
+      }
+
+      const now = Math.floor(Date.now() / 1000);
+
+      if (expiration <= now) {
+        this.logout();
+        return false;
+      }
+
+      return true;
+    } catch {
+      this.logout();
+      return false;
+    }
+  }
+
   logout(): void {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('auth_user');
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.USER_KEY);
 
     if (typeof google !== 'undefined') {
       google.accounts.id.disableAutoSelect();

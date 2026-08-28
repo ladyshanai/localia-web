@@ -97,9 +97,7 @@ export class Login implements AfterViewInit {
       this.loginSuccessful = false;
 
       this.authService.loginWithGoogle(response.credential).subscribe({
-        next: (authResponse) => {
-          console.log('Login correcto:', authResponse);
-
+        next: () => {
           this.loading = false;
           this.loginSuccessful = true;
           this.router.navigate(['/dashboard']);
