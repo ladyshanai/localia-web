@@ -51,3 +51,4 @@ Thumbs.db
 !.env.example
 environments/*
 /src/environments/environment.common.ts
+/.github/copilot-instructions.md
