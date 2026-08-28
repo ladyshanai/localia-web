@@ -1,0 +1,322 @@
+<div class="dashboard-layout">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-logo">L</div>
+
+      <div>
+        <span class="brand-name">Localia</span>
+        <span class="brand-description">
+          Tu negocio, siempre actualizado
+        </span>
+      </div>
+    </div>
+
+    <nav class="navigation">
+
+      <button
+        type="button"
+        class="nav-item active"
+      >
+        <span class="nav-icon">⌂</span>
+        Dashboard
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+      >
+        <span class="nav-icon">⌂</span>
+        Mi negocio
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+      >
+        <span class="nav-icon">☷</span>
+        Catálogos
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+      >
+        <span class="nav-icon">⚙</span>
+        Configuración
+      </button>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>Localia</span>
+      <small>MVP</small>
+    </div>
+
+  </aside>
+
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div>
+        <span class="page-description">
+          Panel de administración
+        </span>
+
+        <h1>Dashboard</h1>
+      </div>
+
+      <div class="user-section">
+
+        @if (userPicture) {
+
+          <img
+            class="user-avatar user-avatar-image"
+            [src]="userPicture"
+            [alt]="userName"
+          />
+
+        } @else {
+
+          <div class="user-avatar">
+            {{ userName.charAt(0).toUpperCase() }}
+          </div>
+
+        }
+
+        <div class="user-info">
+          <span class="user-name">
+            {{ userName }}
+          </span>
+
+          <span class="user-role">
+            Administrador
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="logout()"
+        >
+          Salir
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <section class="content">
+
+      <section class="welcome">
+
+        <div>
+          <span class="welcome-label">
+            Bienvenido a Localia
+          </span>
+
+          <h2>
+            Administrá tu negocio desde un solo lugar.
+          </h2>
+
+          <p>
+            Creá tu negocio, organizá tus productos y mantené
+            siempre actualizada la información que compartís
+            con tus clientes.
+          </p>
+        </div>
+
+      </section>
+
+
+      <section class="business-section">
+
+        <div class="section-header">
+
+          <div>
+            <span class="section-label">
+              NEGOCIO
+            </span>
+
+            <h2>Mi negocio</h2>
+          </div>
+
+        </div>
+
+        @if (loadingBusinesses) {
+
+          <div class="business-state">
+            <p>Cargando negocio...</p>
+          </div>
+
+        } @else if (businessError) {
+
+          <div class="business-state error-state">
+
+            <h3>No pudimos cargar tu negocio</h3>
+
+            <p>
+              Ocurrió un problema al consultar la información.
+            </p>
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="loadBusinesses()"
+            >
+              Reintentar
+            </button>
+
+          </div>
+
+        } @else if (!hasBusiness) {
+
+          <div class="empty-business-card">
+
+            <div class="empty-icon">
+              +
+            </div>
+
+            <h3>
+              Creá tu primer negocio
+            </h3>
+
+            <p>
+              Configurá la información de tu negocio para
+              comenzar a crear catálogos y compartir tus
+              productos y precios.
+            </p>
+
+            <button
+              type="button"
+              class="primary-button"
+            >
+              + Crear negocio
+            </button>
+
+          </div>
+
+        } @else {
+
+          <div class="business-list">
+
+            @for (business of businesses; track business.id) {
+
+              <article class="business-card">
+
+                <div class="business-card-header">
+
+                  <div class="business-logo">
+                    {{ business.name.charAt(0).toUpperCase() }}
+                  </div>
+
+                  <div>
+                    <h3>{{ business.name }}</h3>
+
+                    @if (business.published) {
+
+                      <span class="status published">
+                        Publicado
+                      </span>
+
+                    } @else {
+
+                      <span class="status draft">
+                        Borrador
+                      </span>
+
+                    }
+
+                  </div>
+
+                </div>
+
+                @if (business.description) {
+                  <p>
+                    {{ business.description }}
+                  </p>
+                }
+
+                <button
+                  type="button"
+                  class="secondary-button"
+                >
+                  Administrar negocio
+                </button>
+
+              </article>
+
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+
+      <section class="quick-actions">
+
+        <div class="section-header">
+          <div>
+            <span class="section-label">
+              ACCESOS RÁPIDOS
+            </span>
+
+            <h2>¿Qué querés hacer?</h2>
+          </div>
+        </div>
+
+        <div class="quick-actions-grid">
+
+          <article class="quick-card">
+            <div class="quick-icon">
+              +
+            </div>
+
+            <h3>Crear catálogo</h3>
+
+            <p>
+              Organizá productos, servicios y precios.
+            </p>
+          </article>
+
+
+          <article class="quick-card">
+            <div class="quick-icon">
+              ✎
+            </div>
+
+            <h3>Editar negocio</h3>
+
+            <p>
+              Modificá los datos públicos de tu negocio.
+            </p>
+          </article>
+
+
+          <article class="quick-card">
+            <div class="quick-icon">
+              ↗
+            </div>
+
+            <h3>Compartir</h3>
+
+            <p>
+              Próximamente vas a poder compartir tu catálogo.
+            </p>
+          </article>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</div>
