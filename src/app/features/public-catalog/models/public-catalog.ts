@@ -19,6 +19,13 @@ export interface PublicCatalogInfo {
   currency: string;
 }
 
+export interface PublicBusinessCatalog {
+  id: number;
+  name: string;
+  description: string;
+  currency: string;
+}
+
 export interface PublicItem {
   id: number;
   name: string;
@@ -42,4 +49,9 @@ export interface PublicCatalogResponse {
   business: PublicBusiness;
   catalog: PublicCatalogInfo;
   categories: PublicCategory[];
+}
+
+export interface PublicBusinessPageResponse {
+  business: PublicBusiness;
+  catalogs: PublicBusinessCatalog[];
 }

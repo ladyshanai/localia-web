@@ -59,6 +59,11 @@
     <!-- ====== CATALOG INFO ====== -->
     <div class="catalog-info-bar">
       <div class="inner">
+        @if (businessName()) {
+          <button type="button" class="back-link" (click)="goToBusiness()">
+            ← Volver a {{ businessName() }}
+          </button>
+        }
         <h2 class="catalog-info__name" id="catalog-name">{{ data.catalog.name }}</h2>
         @if (data.catalog.description) {
           <p class="catalog-info__description">{{ data.catalog.description }}</p>

@@ -1,7 +1,8 @@
 import { commonEnvironment } from './environment.common';
 
 export const environment = {
+  ...commonEnvironment,
   production: true,
   apiUrl: 'https://api.localia.com.ar/api',
-  ...commonEnvironment,
+  publicWebUrl: 'https://localia.com.ar',
 };

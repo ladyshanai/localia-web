@@ -96,6 +96,56 @@
       </div>
     </section>
 
+    <section class="share-section" aria-label="Compartir negocio">
+      <div class="share-header">
+        <h2 class="section-title">Compartir negocio</h2>
+      </div>
+
+      @if (canShareBusiness()) {
+        <div class="share-body">
+          <div class="share-link-group">
+            <p class="share-link-label">URL pública</p>
+            <a class="share-link" [href]="publicBusinessUrl()" target="_blank" rel="noopener noreferrer">
+              {{ publicBusinessUrl() }}
+            </a>
+
+            <div class="share-actions">
+              <button type="button" class="secondary-button" (click)="copyPublicLink()">
+                Copiar enlace
+              </button>
+              <button type="button" class="secondary-button" (click)="openPublicBusiness()">
+                Abrir página pública
+              </button>
+            </div>
+
+            @if (copySuccess()) {
+              <p class="copy-feedback" role="status">Enlace copiado</p>
+            }
+          </div>
+
+          <div class="share-qr-group">
+            @if (qrDataUrl()) {
+              <img
+                class="qr-image"
+                [src]="qrDataUrl()"
+                [alt]="'Código QR del negocio ' + business()!.name"
+                width="240"
+                height="240"
+              />
+            }
+
+            <button type="button" class="secondary-button" (click)="downloadQr()" [disabled]="!qrDataUrl()">
+              Descargar QR
+            </button>
+          </div>
+        </div>
+      } @else if (business()!.published !== true) {
+        <p class="share-disabled-message">
+          Publicá tu negocio para habilitar el enlace público y el código QR.
+        </p>
+      }
+    </section>
+
     <section class="catalogs-section">
       <div class="section-header">
         <div>

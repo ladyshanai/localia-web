@@ -2,6 +2,7 @@ export interface Business {
   id: number;
   name: string;
   slug: string;
+  active?: boolean;
   description?: string;
   businessType: string;
   phone?: string;

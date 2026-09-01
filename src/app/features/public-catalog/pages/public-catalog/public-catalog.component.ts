@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { PublicCatalogResponse, PublicItem } from '../../models/public-catalog';
 import { PublicCatalogService } from '../../services/public-catalog.service';
@@ -13,6 +13,7 @@ import { PublicCatalogService } from '../../services/public-catalog.service';
 })
 export class PublicCatalogComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly publicCatalogService = inject(PublicCatalogService);
 
   readonly businessSlug = this.route.snapshot.paramMap.get('businessSlug') ?? '';
@@ -34,6 +35,7 @@ export class PublicCatalogComponent implements OnInit {
   readonly secondaryColor = computed(
     () => this.catalogData()?.business.secondaryColor || '#d1d5db'
   );
+  readonly businessName = computed(() => this.catalogData()?.business.name ?? '');
 
   ngOnInit(): void {
     if (!this.businessSlug || Number.isNaN(this.catalogId) || this.catalogId <= 0) {
@@ -53,5 +55,9 @@ export class PublicCatalogComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  goToBusiness(): void {
+    this.router.navigate(['/', this.businessSlug]);
   }
 }

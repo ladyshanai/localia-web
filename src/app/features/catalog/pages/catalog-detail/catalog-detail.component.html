@@ -55,6 +55,40 @@
     </header>
 
     <section class="content-section">
+      <section class="share-section" aria-label="Compartir catálogo">
+        <div class="share-header">
+          <h2 class="section-title">Compartir catálogo</h2>
+        </div>
+
+        @if (canShareCatalog()) {
+          <div class="share-body">
+            <div class="share-link-group">
+              <p class="share-link-label">Enlace público</p>
+              <a class="share-link" [href]="publicCatalogUrl()" target="_blank" rel="noopener noreferrer">
+                {{ publicCatalogUrl() }}
+              </a>
+
+              <div class="share-actions">
+                <button type="button" class="secondary-button" (click)="copyPublicLink()">
+                  Copiar enlace
+                </button>
+                <button type="button" class="secondary-button" (click)="openPublicCatalog()">
+                  Abrir catálogo
+                </button>
+              </div>
+
+              @if (copySuccess()) {
+                <p class="copy-feedback" role="status">Enlace copiado</p>
+              }
+            </div>
+          </div>
+        } @else if (shouldShowPublishBusinessMessage()) {
+          <p class="share-disabled-message">
+            Publicá tu negocio para habilitar el enlace público y el código QR.
+          </p>
+        }
+      </section>
+
       <div class="content-header">
         <h2 class="section-title">Contenido del catálogo</h2>
 

@@ -1,11 +1,13 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import QRCode from 'qrcode';
 
 import { Business } from '../../models/business';
 import { BusinessService } from '../../services/business.service';
 import { Catalog } from '../../../catalog/models/catalog';
 import { CatalogService } from '../../../catalog/services/catalog.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-business-detail',
@@ -25,9 +27,24 @@ export class BusinessDetailComponent implements OnInit {
   readonly catalogs = signal<Catalog[]>([]);
   readonly loading = signal(true);
   readonly error = signal(false);
+  readonly copySuccess = signal(false);
+  readonly qrDataUrl = signal('');
 
   readonly hasCatalogs = computed(() => this.catalogs().length > 0);
   readonly catalogCount = computed(() => this.catalogs().length);
+  readonly publicBusinessUrl = computed(() => {
+    const slug = this.business()?.slug ?? '';
+    if (!slug) {
+      return '';
+    }
+
+    const baseUrl = environment.publicWebUrl.replace(/\/+$/, '');
+    return `${baseUrl}/${slug}`;
+  });
+  readonly canShareBusiness = computed(() => {
+    const business = this.business();
+    return Boolean(business?.active === true && business?.published === true && this.publicBusinessUrl());
+  });
 
   ngOnInit(): void {
     if (Number.isNaN(this.businessId) || this.businessId <= 0) {
@@ -50,10 +67,13 @@ export class BusinessDetailComponent implements OnInit {
       next: ({ business, catalogs }) => {
         this.business.set(business);
         this.catalogs.set(catalogs ?? []);
+        this.copySuccess.set(false);
+        this.updateQrCode();
         this.loading.set(false);
       },
       error: () => {
         this.error.set(true);
+        this.qrDataUrl.set('');
         this.loading.set(false);
       },
     });
@@ -87,5 +107,61 @@ export class BusinessDetailComponent implements OnInit {
 
   goToCatalog(catalogId: number): void {
     this.router.navigate(['/business', this.businessId, 'catalogs', catalogId]);
+  }
+
+  copyPublicLink(): void {
+    const url = this.publicBusinessUrl();
+    if (!url) {
+      return;
+    }
+
+    navigator.clipboard.writeText(url).then(() => {
+      this.copySuccess.set(true);
+      setTimeout(() => this.copySuccess.set(false), 1600);
+    }).catch((err: unknown) => {
+      console.error('Error copiando enlace:', err);
+      this.copySuccess.set(false);
+    });
+  }
+
+  openPublicBusiness(): void {
+    const url = this.publicBusinessUrl();
+    if (!url) {
+      return;
+    }
+
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  downloadQr(): void {
+    const qrUrl = this.qrDataUrl();
+    if (!qrUrl) {
+      return;
+    }
+
+    const link = document.createElement('a');
+    link.href = qrUrl;
+    link.download = `${this.getQrFilename()}.png`;
+    link.click();
+  }
+
+  private updateQrCode(): void {
+    const url = this.publicBusinessUrl();
+    if (!url || !this.canShareBusiness()) {
+      this.qrDataUrl.set('');
+      return;
+    }
+
+    QRCode.toDataURL(url, { width: 240, margin: 1 })
+      .then((dataUrl: string) => this.qrDataUrl.set(dataUrl))
+      .catch((err: unknown) => {
+        console.error('Error generando QR:', err);
+        this.qrDataUrl.set('');
+      });
+  }
+
+  private getQrFilename(): string {
+    const slug = this.business()?.slug ?? 'localia';
+    return `${slug}-localia-qr`;
   }
 }

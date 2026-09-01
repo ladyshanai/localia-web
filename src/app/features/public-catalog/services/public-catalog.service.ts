@@ -3,7 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
-import { PublicCatalogResponse } from '../models/public-catalog';
+import {
+  PublicBusinessPageResponse,
+  PublicCatalogResponse,
+} from '../models/public-catalog';
 
 @Injectable({
   providedIn: 'root',
@@ -19,5 +22,9 @@ export class PublicCatalogService {
     return this.http.get<PublicCatalogResponse>(
       `${this.apiUrl}/${businessSlug}/catalogs/${catalogId}`
     );
+  }
+
+  getPublicBusiness(businessSlug: string): Observable<PublicBusinessPageResponse> {
+    return this.http.get<PublicBusinessPageResponse>(`${this.apiUrl}/${businessSlug}`);
   }
 }
