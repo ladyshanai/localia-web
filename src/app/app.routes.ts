@@ -32,17 +32,17 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'business/:businessId',
-        loadComponent: () =>
-          import('./features/business/pages/business-detail/business-detail.component').then(
-            (component) => component.BusinessDetailComponent
-          ),
-      },
-      {
         path: 'business/create',
         loadComponent: () =>
           import('./features/business/pages/create-business/create-business.component').then(
             (component) => component.CreateBusinessComponent
+          ),
+      },
+      {
+        path: 'business/:businessId',
+        loadComponent: () =>
+          import('./features/business/pages/business-detail/business-detail.component').then(
+            (component) => component.BusinessDetailComponent
           ),
       },
       {
@@ -109,6 +109,13 @@ export const routes: Routes = [
           ),
       },
     ],
+  },
+  {
+    path: ':businessSlug/catalog/:catalogId',
+    loadComponent: () =>
+      import('./features/public-catalog/pages/public-catalog/public-catalog.component').then(
+        (component) => component.PublicCatalogComponent
+      ),
   },
   {
     path: '**',

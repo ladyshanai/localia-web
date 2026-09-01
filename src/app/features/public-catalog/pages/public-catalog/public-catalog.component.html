@@ -1,0 +1,197 @@
+﻿<div
+  class="catalog-root"
+  [style.--color-primary]="primaryColor()"
+  [style.--color-secondary]="secondaryColor()"
+>
+  @if (loading()) {
+    <div class="state-fullscreen" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Cargando catálogo...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state-fullscreen" role="alert">
+      <p class="error-message">{{ error() }}</p>
+    </div>
+  } @else if (catalogData(); as data) {
+
+    <!-- ====== HERO HEADER ====== -->
+    <header class="business-header">
+      <div
+        class="hero"
+        [class.hero--with-cover]="!!data.business.coverImageUrl"
+      >
+        @if (data.business.coverImageUrl) {
+          <img
+            class="hero__cover"
+            [src]="data.business.coverImageUrl"
+            [alt]="data.business.name + ' portada'"
+          />
+          <div class="hero__overlay" aria-hidden="true"></div>
+        }
+
+        <div class="hero__content inner">
+          @if (data.business.logoUrl) {
+            <img
+              class="hero__logo"
+              [src]="data.business.logoUrl"
+              [alt]="data.business.name + ' logo'"
+            />
+          }
+          <div class="hero__text">
+            <h1 class="hero__name">{{ data.business.name }}</h1>
+            @if (data.business.description) {
+              <p class="hero__description">{{ data.business.description }}</p>
+            }
+            @if (data.business.address) {
+              <p class="hero__address">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                  <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+                {{ data.business.address }}
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====== CATALOG INFO ====== -->
+    <div class="catalog-info-bar">
+      <div class="inner">
+        <h2 class="catalog-info__name" id="catalog-name">{{ data.catalog.name }}</h2>
+        @if (data.catalog.description) {
+          <p class="catalog-info__description">{{ data.catalog.description }}</p>
+        }
+      </div>
+    </div>
+
+    <!-- ====== MAIN CONTENT ====== -->
+    <main class="catalog-body inner" id="main-content">
+
+      <!-- FEATURED -->
+      @if (featuredItems().length > 0) {
+        <section class="section featured-section" aria-labelledby="featured-heading">
+          <div class="section__header">
+            <span class="section__badge featured-badge" aria-hidden="true">&#11088;</span>
+            <h2 class="section__title" id="featured-heading">Destacados</h2>
+          </div>
+          <ul class="items-grid" role="list">
+            @for (item of featuredItems(); track item.id) {
+              <li
+                class="item-card"
+                [class.item-card--unavailable]="!item.available"
+                [class.item-card--no-image]="!item.imageUrl"
+              >
+                <span class="item-card__featured-ribbon" aria-label="Destacado">&#11088;</span>
+                @if (item.imageUrl) {
+                  <div class="item-card__image-wrapper">
+                    <img class="item-card__image" [src]="item.imageUrl" [alt]="item.name" />
+                  </div>
+                }
+                <div class="item-card__body">
+                  <h3 class="item-card__name">{{ item.name }}</h3>
+                  @if (item.description) {
+                    <p class="item-card__description">{{ item.description }}</p>
+                  }
+                  @if (item.unit) {
+                    <p class="item-card__unit">{{ item.unit }}</p>
+                  }
+                  <div class="item-card__footer">
+                    <div class="item-card__pricing">
+                      @if (item.promotionalPrice !== null) {
+                        <span class="price price--original">
+                          {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                        </span>
+                        <span class="price price--promo">
+                          {{ item.promotionalPrice | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                        </span>
+                      } @else {
+                        <span class="price">
+                          {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                        </span>
+                      }
+                    </div>
+                    @if (!item.available) {
+                      <span class="badge-unavailable" role="status">No disponible</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- CATEGORIES -->
+      @for (category of data.categories; track category.id) {
+        <section
+          class="section category-section"
+          [attr.aria-labelledby]="'cat-' + category.id"
+        >
+          <div class="section__header">
+            <h2 class="section__title" [id]="'cat-' + category.id">{{ category.name }}</h2>
+          </div>
+          @if (category.description) {
+            <p class="category__description">{{ category.description }}</p>
+          }
+
+          @if (category.items.length > 0) {
+            <ul class="items-grid" role="list">
+              @for (item of category.items; track item.id) {
+                <li
+                  class="item-card"
+                  [class.item-card--unavailable]="!item.available"
+                  [class.item-card--no-image]="!item.imageUrl"
+                >
+                  @if (item.imageUrl) {
+                    <div class="item-card__image-wrapper">
+                      <img class="item-card__image" [src]="item.imageUrl" [alt]="item.name" />
+                    </div>
+                  }
+                  <div class="item-card__body">
+                    <h3 class="item-card__name">{{ item.name }}</h3>
+                    @if (item.description) {
+                      <p class="item-card__description">{{ item.description }}</p>
+                    }
+                    @if (item.unit) {
+                      <p class="item-card__unit">{{ item.unit }}</p>
+                    }
+                    <div class="item-card__footer">
+                      <div class="item-card__pricing">
+                        @if (item.promotionalPrice !== null) {
+                          <span class="price price--original">
+                            {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                          </span>
+                          <span class="price price--promo">
+                            {{ item.promotionalPrice | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                          </span>
+                        } @else {
+                          <span class="price">
+                            {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                          </span>
+                        }
+                      </div>
+                      @if (!item.available) {
+                        <span class="badge-unavailable" role="status">No disponible</span>
+                      }
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="category__empty">Esta categoría no tiene productos por el momento.</p>
+          }
+        </section>
+      }
+
+    </main>
+
+    <!-- ====== FOOTER ====== -->
+    <footer class="catalog-footer">
+      <p>Creado con <span class="footer__brand">Localia</span></p>
+    </footer>
+
+  }
+</div>
