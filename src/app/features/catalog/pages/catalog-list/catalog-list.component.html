@@ -1,0 +1,104 @@
+<section class="catalogs-page">
+  <div class="page-header">
+    <div>
+      <h1>Catálogos</h1>
+
+      <p>
+        Administrá las listas de productos, servicios y precios de tu negocio.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="goToCreateCatalog()"
+    >
+      + Nuevo catálogo
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="state-card">
+      <p>Cargando catálogos...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state-card">
+      <h2>No pudimos cargar tus catálogos.</h2>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadCatalogs()"
+      >
+        Reintentar
+      </button>
+    </div>
+  } @else if (!hasCatalogs()) {
+    <div class="empty-card">
+      <div class="empty-icon">+</div>
+
+      <h2>Todavía no creaste ningún catálogo</h2>
+
+      <p>
+        Creá tu primer catálogo para empezar a organizar los productos o
+        servicios de tu negocio.
+      </p>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="goToCreateCatalog()"
+      >
+        + Crear catálogo
+      </button>
+    </div>
+  } @else {
+    <div class="catalog-grid">
+      @for (catalog of catalogs(); track catalog.id) {
+        <article class="catalog-card">
+          <div class="catalog-card-header">
+            <div>
+              <h2>{{ catalog.name }}</h2>
+
+              @if (catalog.description) {
+                <p class="catalog-description">
+                  {{ catalog.description }}
+                </p>
+              }
+            </div>
+
+            <span
+              class="status"
+              [class.active]="catalog.active"
+              [class.inactive]="!catalog.active"
+            >
+              {{ catalog.active ? 'Activo' : 'Inactivo' }}
+            </span>
+          </div>
+
+          <p class="catalog-currency">
+            {{ catalog.currency }}
+          </p>
+
+          <div class="catalog-actions">
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="goToEditCatalog(catalog.id)"
+            >
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="goToCatalogDetail(catalog.id)"
+            >
+              Administrar contenido
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

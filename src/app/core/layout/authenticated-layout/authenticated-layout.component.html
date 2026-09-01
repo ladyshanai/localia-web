@@ -1,0 +1,92 @@
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">L</div>
+
+      <div>
+        <span class="brand-name">Localia</span>
+        <span class="brand-description">
+          Tu negocio, siempre actualizado
+        </span>
+      </div>
+    </div>
+
+    <nav class="navigation">
+      <a
+        class="nav-item"
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="nav-icon">⌂</span>
+        Dashboard
+      </a>
+
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="isSection('business') && !isSection('catalogs')"
+        (click)="goToBusiness()"
+      >
+        <span class="nav-icon">⌂</span>
+        Mi negocio
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="isCatalogsSection()"
+        (click)="goToCatalogs()"
+      >
+        <span class="nav-icon">☷</span>
+        Catálogos
+      </button>
+
+      <a
+        class="nav-item"
+        routerLink="/dashboard"
+      >
+        <span class="nav-icon">⚙</span>
+        Configuración
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-section">
+        @if (user?.pictureUrl) {
+          <img
+            class="user-avatar user-avatar-image"
+            [src]="user?.pictureUrl"
+            [alt]="user?.name ?? 'Usuario'"
+          />
+        } @else {
+          <div class="user-avatar">
+            {{ (user?.name ?? 'U').charAt(0).toUpperCase() }}
+          </div>
+        }
+
+        <div class="user-info">
+          <span class="user-name">
+            {{ user?.name ?? 'Usuario' }}
+          </span>
+
+          <span class="user-role">
+            Administrador
+          </span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()"
+      >
+        Salir
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,151 @@
+<section class="create-item-page">
+  <div class="form-container">
+    <button type="button" class="back-button" (click)="cancel()">
+      ← Volver al catálogo
+    </button>
+
+    <header class="page-header">
+      <h1>Nuevo producto o servicio</h1>
+      <p>Completá los datos del producto o servicio para esta categoría.</p>
+    </header>
+
+    <form class="item-form" [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- Nombre -->
+      <div class="form-group">
+        <label for="name">Nombre *</label>
+
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="Ej: Café con leche"
+        />
+
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          @if (form.controls.name.hasError('required')) {
+            <span class="field-error">El nombre es obligatorio.</span>
+          }
+          @if (form.controls.name.hasError('maxlength')) {
+            <span class="field-error">El nombre no puede superar los 150 caracteres.</span>
+          }
+        }
+      </div>
+
+      <!-- Descripción -->
+      <div class="form-group">
+        <label for="description">Descripción</label>
+
+        <textarea
+          id="description"
+          rows="3"
+          formControlName="description"
+          placeholder="Describí brevemente el producto o servicio."
+        ></textarea>
+      </div>
+
+      <!-- Precio y precio promocional -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="price">Precio *</label>
+
+          <input
+            id="price"
+            type="number"
+            min="0"
+            step="0.01"
+            formControlName="price"
+            placeholder="0.00"
+          />
+
+          @if (form.controls.price.touched && form.controls.price.invalid) {
+            @if (form.controls.price.hasError('required')) {
+              <span class="field-error">El precio es obligatorio.</span>
+            }
+            @if (form.controls.price.hasError('min')) {
+              <span class="field-error">El precio no puede ser negativo.</span>
+            }
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="promotionalPrice">Precio promocional</label>
+
+          <input
+            id="promotionalPrice"
+            type="number"
+            min="0"
+            step="0.01"
+            formControlName="promotionalPrice"
+            placeholder="0.00"
+          />
+
+          @if (form.controls.promotionalPrice.touched && form.controls.promotionalPrice.hasError('min')) {
+            <span class="field-error">El precio promocional no puede ser negativo.</span>
+          }
+        </div>
+      </div>
+
+      @if (form.hasError('promoNotLessThanPrice') && form.controls.promotionalPrice.touched) {
+        <div class="form-error inline-error">
+          El precio promocional debe ser menor que el precio regular.
+        </div>
+      }
+
+      <!-- Unidad -->
+      <div class="form-group">
+        <label for="unit">Unidad</label>
+
+        <input
+          id="unit"
+          type="text"
+          formControlName="unit"
+          placeholder="Ej: kg, litro, porción"
+        />
+
+        @if (form.controls.unit.touched && form.controls.unit.hasError('maxlength')) {
+          <span class="field-error">La unidad no puede superar los 50 caracteres.</span>
+        }
+      </div>
+
+      <!-- URL de imagen -->
+      <div class="form-group">
+        <label for="imageUrl">URL de imagen</label>
+
+        <input
+          id="imageUrl"
+          type="url"
+          formControlName="imageUrl"
+          placeholder="https://..."
+        />
+
+        @if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('maxlength')) {
+          <span class="field-error">La URL no puede superar los 1000 caracteres.</span>
+        }
+      </div>
+
+      @if (submitError()) {
+        <div class="form-error">{{ submitError() }}</div>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="secondary-button" (click)="cancel()">
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="form.invalid || submitting()"
+        >
+          @if (submitting()) {
+            Guardando...
+          } @else {
+            Guardar producto
+          }
+        </button>
+      </div>
+
+    </form>
+  </div>
+</section>

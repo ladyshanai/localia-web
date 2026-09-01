@@ -1,0 +1,193 @@
+<article class="category-section">
+
+  <div class="category-header">
+    <div class="category-header-main">
+      <div class="category-title-row">
+        <h3 class="category-name">{{ category().name }}</h3>
+
+        @if (category().active) {
+          <span class="status active">Activa</span>
+        } @else {
+          <span class="status inactive">Inactiva</span>
+        }
+      </div>
+
+      @if (category().description) {
+        <p class="category-description">{{ category().description }}</p>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="secondary-button category-edit-btn"
+      [attr.aria-label]="'Editar categoría ' + category().name"
+      disabled
+    >
+      Editar categoría
+    </button>
+  </div>
+
+  <div class="items-area">
+
+    @if (loading()) {
+
+      <p class="items-loading">Cargando productos...</p>
+
+    } @else if (loadError()) {
+
+      <p class="items-error">{{ loadError() }}</p>
+
+    } @else {
+
+      <div class="items-toolbar">
+        <button type="button" class="add-item-button" (click)="goToCreateItem()">
+          + Agregar producto o servicio
+        </button>
+      </div>
+
+      @if (hasItems()) {
+
+        <ul class="item-list" aria-label="Productos de {{ category().name }}">
+          @for (item of items(); track item.id) {
+            <li class="item-card">
+
+              <div class="item-main">
+                <div class="item-info">
+                  <div class="item-name-row">
+                    <span class="item-name">{{ item.name }}</span>
+                  </div>
+
+                  @if (item.description) {
+                    <p class="item-description">{{ item.description }}</p>
+                  }
+
+                  @if (item.unit) {
+                    <p class="item-unit">Por {{ item.unit }}</p>
+                  }
+                </div>
+
+                <div class="item-pricing">
+                  @if (item.promotionalPrice != null) {
+                    <span class="price-original">
+                      {{ item.price | currency: currency() : 'symbol' : '1.2-2' }}
+                    </span>
+                    <span class="price-promo">
+                      {{ item.promotionalPrice | currency: currency() : 'symbol' : '1.2-2' }}
+                    </span>
+                  } @else {
+                    <span class="price-regular">
+                      {{ item.price | currency: currency() : 'symbol' : '1.2-2' }}
+                    </span>
+                  }
+                </div>
+              </div>
+
+              <div class="item-footer">
+                <label
+                  class="availability-toggle"
+                  [class.is-loading]="isAvailabilityLoading(item.id)"
+                  [attr.aria-label]="
+                    (item.available ? 'Marcar como no disponible: ' : 'Marcar como disponible: ') + item.name
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    class="toggle-input"
+                    [checked]="item.available"
+                    [disabled]="isAvailabilityLoading(item.id)"
+                    (change)="toggleAvailability(item)"
+                  />
+                  <span class="toggle-track" aria-hidden="true">
+                    <span class="toggle-thumb"></span>
+                  </span>
+                  <span class="toggle-label" [class.toggle-label--available]="item.available" [class.toggle-label--unavailable]="!item.available">
+                    @if (isAvailabilityLoading(item.id)) {
+                      Actualizando...
+                    } @else if (item.available) {
+                      Disponible
+                    } @else {
+                      No disponible
+                    }
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  class="featured-action"
+                  [class.featured-action--active]="item.featured"
+                  [disabled]="isFeaturedLoading(item.id)"
+                  [attr.aria-label]="
+                    (item.featured ? 'Quitar destacado: ' : 'Destacar: ') + item.name
+                  "
+                  (click)="toggleFeatured(item)"
+                >
+                  @if (isFeaturedLoading(item.id)) {
+                    Actualizando...
+                  } @else if (item.featured) {
+                    ★ Destacado
+                  } @else {
+                    ☆ Destacar
+                  }
+                </button>
+
+                <div class="item-actions">
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    (click)="goToEditItem(item.id)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="delete-button"
+                    [attr.aria-label]="'Eliminar ' + item.name"
+                    (click)="openDeleteDialog(item)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+
+            </li>
+          }
+        </ul>
+
+      } @else {
+
+        <div class="empty-items">
+          <p class="empty-items-text">Esta categoría todavía no tiene productos o servicios.</p>
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+</article>
+
+@if (pendingDeleteItem()) {
+  <app-confirm-dialog
+    title="Eliminar producto o servicio"
+    [message]="'¿Seguro que querés eliminar &quot;' + pendingDeleteItem()!.name + '&quot;?'"
+    clarification="Este producto o servicio dejará de mostrarse en el catálogo."
+    confirmText="Eliminar"
+    cancelText="Cancelar"
+    [loading]="deleteLoading()"
+    (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()"
+  />
+
+  @if (deleteError()) {
+    <p class="delete-error" role="alert">{{ deleteError() }}</p>
+  }
+}
+
+@if (availabilityError()) {
+  <p class="delete-error" role="alert">{{ availabilityError() }}</p>
+}
+
+@if (featuredError()) {
+  <p class="delete-error" role="alert">{{ featuredError() }}</p>
+}

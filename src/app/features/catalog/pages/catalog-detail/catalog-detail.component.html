@@ -1,0 +1,100 @@
+<section class="catalog-detail-page">
+
+  <button type="button" class="back-button" (click)="goBackToCatalogs()">
+    ← Volver a catálogos
+  </button>
+
+  @if (loading()) {
+
+    <div class="state-card">
+      <p>Cargando catálogo...</p>
+    </div>
+
+  } @else if (loadError()) {
+
+    <div class="state-card error-card">
+      <h3>No pudimos cargar el catálogo.</h3>
+      <p>{{ loadError() }}</p>
+      <button type="button" class="secondary-button" (click)="loadCatalog()">
+        Reintentar
+      </button>
+    </div>
+
+  } @else if (catalog()) {
+
+    <nav class="breadcrumb" aria-label="Navegación">
+      <button type="button" class="breadcrumb-link" (click)="goBackToCatalogs()">
+        Catálogos
+      </button>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="breadcrumb-current">{{ catalog()!.name }}</span>
+    </nav>
+
+    <header class="catalog-header">
+      <div class="catalog-header-main">
+        <div class="catalog-title-row">
+          <h1>{{ catalog()!.name }}</h1>
+
+          @if (catalog()!.active) {
+            <span class="status active">Activo</span>
+          } @else {
+            <span class="status inactive">Inactivo</span>
+          }
+        </div>
+
+        @if (catalog()!.description) {
+          <p class="catalog-description">{{ catalog()!.description }}</p>
+        }
+
+        <p class="catalog-currency">{{ catalog()!.currency }}</p>
+      </div>
+
+      <button type="button" class="secondary-button" (click)="goToEditCatalog()">
+        Editar catálogo
+      </button>
+    </header>
+
+    <section class="content-section">
+      <div class="content-header">
+        <h2 class="section-title">Contenido del catálogo</h2>
+
+        <button type="button" class="primary-button" (click)="goToCreateCategory()">
+          + Nueva categoría
+        </button>
+      </div>
+
+      @if (hasCategories()) {
+
+        <div class="category-list">
+          @for (category of categories(); track category.id) {
+            <app-category-section
+              [category]="category"
+              [businessId]="businessId"
+              [catalogId]="catalogId"
+              [currency]="catalog()!.currency"
+            />
+          }
+        </div>
+
+      } @else {
+
+        <div class="empty-card">
+          <div class="empty-icon">☰</div>
+
+          <p class="empty-title">Todavía no agregaste categorías.</p>
+
+          <p class="empty-description">
+            Las categorías te ayudan a organizar los productos o servicios de este catálogo.
+          </p>
+
+          <button type="button" class="primary-button" (click)="goToCreateCategory()">
+            + Crear primera categoría
+          </button>
+        </div>
+
+      }
+    </section>
+
+  }
+
+</section>

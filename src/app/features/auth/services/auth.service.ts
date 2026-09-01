@@ -5,7 +5,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthResponse } from '../models/auth-response';
 import { UserResponse } from '../models/user-response';
-import { GoogleLoginRequest } from '../../../core/models/google-login-request';
+import { GoogleLoginRequest } from '../models/google-login-request';
 
 @Injectable({
   providedIn: 'root',

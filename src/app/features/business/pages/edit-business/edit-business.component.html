@@ -1,0 +1,202 @@
+<div class="create-page">
+  <div class="form-container">
+    <button
+      type="button"
+      class="back-button"
+      (click)="cancel()"
+    >
+      ← Volver
+    </button>
+
+    <h1>Editar negocio</h1>
+
+    <p>
+      Actualizá los datos principales de tu negocio.
+    </p>
+
+    @if (loading()) {
+
+      <p>Cargando negocio...</p>
+
+    } @else if (loadError()) {
+
+      <p class="form-error">{{ loadError() }}</p>
+
+      <button type="button" (click)="loadBusiness()">
+        Reintentar
+      </button>
+
+    } @else {
+
+      <form
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+      >
+        <div class="form-group">
+          <label for="name">
+            Nombre *
+          </label>
+
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+          />
+
+          @if (
+            form.controls.name.touched &&
+            form.controls.name.hasError('required')
+          ) {
+            <span class="field-error">
+              El nombre es obligatorio.
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="businessType">
+            Tipo de negocio *
+          </label>
+
+          <input
+            id="businessType"
+            type="text"
+            formControlName="businessType"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description">
+            Descripción
+          </label>
+
+          <textarea
+            id="description"
+            formControlName="description"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">
+            Teléfono
+          </label>
+
+          <input
+            id="phone"
+            type="text"
+            formControlName="phone"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="whatsapp">
+            WhatsApp
+          </label>
+
+          <input
+            id="whatsapp"
+            type="text"
+            formControlName="whatsapp"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="address">
+            Dirección
+          </label>
+
+          <input
+            id="address"
+            type="text"
+            formControlName="address"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Color principal</label>
+
+          <button
+            type="button"
+            class="color-picker-control"
+            aria-label="Cambiar color principal"
+            (click)="primaryColorInput.click()"
+          >
+            <span
+              class="color-preview"
+              [style.background]="form.controls.primaryColor.value || '#4C591B'"
+            ></span>
+
+            <span class="color-value">
+              {{ form.controls.primaryColor.value || '#4C591B' }}
+            </span>
+
+            <span class="color-action">Cambiar</span>
+          </button>
+
+          <input
+            #primaryColorInput
+            type="color"
+            formControlName="primaryColor"
+            class="native-color-input"
+            aria-label="Selector de color principal"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Color secundario</label>
+
+          <button
+            type="button"
+            class="color-picker-control"
+            aria-label="Cambiar color secundario"
+            (click)="secondaryColorInput.click()"
+          >
+            <span
+              class="color-preview"
+              [style.background]="form.controls.secondaryColor.value || '#FFFFFF'"
+            ></span>
+
+            <span class="color-value">
+              {{ form.controls.secondaryColor.value || '#FFFFFF' }}
+            </span>
+
+            <span class="color-action">Cambiar</span>
+          </button>
+
+          <input
+            #secondaryColorInput
+            type="color"
+            formControlName="secondaryColor"
+            class="native-color-input"
+            aria-label="Selector de color secundario"
+          />
+        </div>
+
+        @if (submitError()) {
+          <p class="form-error">
+            {{ submitError() }}
+          </p>
+        }
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="cancel()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="submitting()"
+          >
+            {{ submitting() ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </form>
+
+    }
+  </div>
+</div>

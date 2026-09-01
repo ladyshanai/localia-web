@@ -1,0 +1,171 @@
+<section class="business-detail-page">
+
+  @if (loading()) {
+
+    <div class="state-card">
+      <p>Cargando negocio...</p>
+    </div>
+
+  } @else if (error()) {
+
+    <div class="state-card error-card">
+      <h3>No pudimos cargar el negocio</h3>
+      <p>Ocurrió un problema al consultar la información.</p>
+      <button type="button" class="secondary-button" (click)="loadBusiness()">
+        Reintentar
+      </button>
+    </div>
+
+  } @else if (business()) {
+
+    <header class="page-header" [style.--business-accent]="getBusinessAccent()">
+      <div class="header-top">
+        <div class="business-identity">
+          @if (business()!.logoUrl) {
+            <img
+              class="business-logo"
+              [src]="business()!.logoUrl"
+              [alt]="business()!.name"
+            />
+          } @else {
+            <div class="business-avatar">
+              {{ getBusinessInitials() }}
+            </div>
+          }
+
+          <div class="business-meta">
+            <p class="eyebrow">Negocio</p>
+            <h1>{{ business()!.name }}</h1>
+
+            @if (business()!.published) {
+              <span class="status published">Publicado</span>
+            } @else {
+              <span class="status draft">Borrador</span>
+            }
+          </div>
+        </div>
+
+        <button type="button" class="secondary-button" (click)="goToEdit()">
+          Editar información
+        </button>
+      </div>
+
+      @if (business()!.description) {
+        <p class="business-description">{{ business()!.description }}</p>
+      }
+    </header>
+
+    <section class="info-section">
+      <div class="info-heading">
+        <h2 class="section-title">Información general</h2>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Tipo</span>
+          <span class="info-value">{{ business()!.businessType }}</span>
+        </div>
+
+        @if (business()!.phone) {
+          <div class="info-row">
+            <span class="info-label">Teléfono</span>
+            <span class="info-value">{{ business()!.phone }}</span>
+          </div>
+        }
+
+        @if (business()!.whatsapp) {
+          <div class="info-row">
+            <span class="info-label">WhatsApp</span>
+            <span class="info-value">{{ business()!.whatsapp }}</span>
+          </div>
+        }
+
+        @if (business()!.address) {
+          <div class="info-row">
+            <span class="info-label">Dirección</span>
+            <span class="info-value">{{ business()!.address }}</span>
+          </div>
+        }
+
+        <div class="info-row">
+          <span class="info-label">Estado</span>
+          <span class="info-value">
+            {{ business()!.published ? 'Publicado' : 'Borrador' }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalogs-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Catálogos</h2>
+
+          @if (hasCatalogs()) {
+            <p class="catalog-count">
+              {{ catalogCount() }} {{ catalogCount() === 1 ? 'catálogo' : 'catálogos' }}
+            </p>
+          }
+        </div>
+
+        <button type="button" class="primary-button" (click)="goToCreateCatalog()">
+          + Nuevo catálogo
+        </button>
+      </div>
+
+      @if (!hasCatalogs()) {
+
+        <div class="empty-card">
+          <p class="empty-title">Todavía no creaste ningún catálogo.</p>
+          <p class="empty-description">
+            Creá tu primer catálogo para empezar a organizar productos, servicios y precios.
+          </p>
+          <button type="button" class="primary-button" (click)="goToCreateCatalog()">
+            + Crear catálogo
+          </button>
+        </div>
+
+      } @else {
+
+        <div class="catalog-list">
+
+          @for (catalog of catalogs(); track catalog.id) {
+            <article class="catalog-card">
+              <div class="catalog-card-header">
+                <h3>{{ catalog.name }}</h3>
+
+                @if (catalog.active) {
+                  <span class="status published">Activo</span>
+                } @else {
+                  <span class="status draft">Inactivo</span>
+                }
+              </div>
+
+              @if (catalog.description) {
+                <p class="catalog-description">{{ catalog.description }}</p>
+              }
+
+              <p class="catalog-currency">{{ catalog.currency }}</p>
+
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="goToCatalog(catalog.id)"
+              >
+                Administrar catálogo
+              </button>
+            </article>
+          }
+
+        </div>
+
+        <button type="button" class="link-button" (click)="goToCatalogList()">
+          Ver todos los catálogos →
+        </button>
+
+      }
+    </section>
+
+  }
+
+</section>

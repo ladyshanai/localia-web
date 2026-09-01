@@ -1,0 +1,158 @@
+<div class="create-page">
+  <div class="form-container">
+    <header class="page-header">
+      <button
+        type="button"
+        class="back-button"
+        (click)="cancel()"
+      >
+        ← Volver
+      </button>
+
+      <span class="page-label">NEGOCIO</span>
+      <h1>Crear negocio</h1>
+
+      <p>
+        Completá los datos principales de tu negocio. Después vas a poder
+        agregar catálogos y productos.
+      </p>
+    </header>
+
+    <form
+      class="business-form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+    >
+      <div class="form-group">
+        <label for="name">Nombre del negocio *</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          placeholder="Ej. Café Rincón"
+        />
+
+        @if (
+          form.controls.name.touched &&
+          form.controls.name.hasError('required')
+        ) {
+          <span class="field-error">El nombre es obligatorio.</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="businessType">Tipo de negocio *</label>
+        <input
+          id="businessType"
+          type="text"
+          formControlName="businessType"
+          placeholder="Ej. Cafetería"
+        />
+
+        @if (
+          form.controls.businessType.touched &&
+          form.controls.businessType.hasError('required')
+        ) {
+          <span class="field-error">El tipo de negocio es obligatorio.</span>
+        }
+      </div>
+
+      <div class="form-group full-width">
+        <label for="description">Descripción</label>
+        <textarea
+          id="description"
+          rows="4"
+          formControlName="description"
+          placeholder="Contanos brevemente sobre tu negocio"
+        ></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Teléfono</label>
+          <input
+            id="phone"
+            type="text"
+            formControlName="phone"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="whatsapp">WhatsApp</label>
+          <input
+            id="whatsapp"
+            type="text"
+            formControlName="whatsapp"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="address">Dirección</label>
+        <input
+          id="address"
+          type="text"
+          formControlName="address"
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="primaryColor">Color principal</label>
+          <div class="color-input">
+            <input
+              id="primaryColorPicker"
+              type="color"
+              formControlName="primaryColor"
+            />
+            <input
+              id="primaryColor"
+              type="text"
+              formControlName="primaryColor"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="secondaryColor">Color secundario</label>
+          <div class="color-input">
+            <input
+              id="secondaryColorPicker"
+              type="color"
+              formControlName="secondaryColor"
+            />
+            <input
+              id="secondaryColor"
+              type="text"
+              formControlName="secondaryColor"
+            />
+          </div>
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <div class="form-error">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="cancel()"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="submitting"
+        >
+          {{ submitting ? 'Creando...' : 'Crear negocio' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

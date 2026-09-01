@@ -1,116 +1,4 @@
-<div class="dashboard-layout">
-
-  <aside class="sidebar">
-
-    <div class="brand">
-      <div class="brand-logo">L</div>
-
-      <div>
-        <span class="brand-name">Localia</span>
-        <span class="brand-description">
-          Tu negocio, siempre actualizado
-        </span>
-      </div>
-    </div>
-
-    <nav class="navigation">
-
-      <button
-        type="button"
-        class="nav-item active"
-      >
-        <span class="nav-icon">⌂</span>
-        Dashboard
-      </button>
-
-      <button
-        type="button"
-        class="nav-item"
-      >
-        <span class="nav-icon">⌂</span>
-        Mi negocio
-      </button>
-
-      <button
-        type="button"
-        class="nav-item"
-      >
-        <span class="nav-icon">☷</span>
-        Catálogos
-      </button>
-
-      <button
-        type="button"
-        class="nav-item"
-      >
-        <span class="nav-icon">⚙</span>
-        Configuración
-      </button>
-
-    </nav>
-
-    <div class="sidebar-footer">
-      <span>Localia</span>
-      <small>MVP</small>
-    </div>
-
-  </aside>
-
-
-  <main class="main-content">
-
-    <header class="topbar">
-
-      <div>
-        <span class="page-description">
-          Panel de administración
-        </span>
-
-        <h1>Dashboard</h1>
-      </div>
-
-      <div class="user-section">
-
-        @if (userPicture) {
-
-          <img
-            class="user-avatar user-avatar-image"
-            [src]="userPicture"
-            [alt]="userName"
-          />
-
-        } @else {
-
-          <div class="user-avatar">
-            {{ userName.charAt(0).toUpperCase() }}
-          </div>
-
-        }
-
-        <div class="user-info">
-          <span class="user-name">
-            {{ userName }}
-          </span>
-
-          <span class="user-role">
-            Administrador
-          </span>
-        </div>
-
-        <button
-          type="button"
-          class="logout-button"
-          (click)="logout()"
-        >
-          Salir
-        </button>
-
-      </div>
-
-    </header>
-
-
-    <section class="content">
+<section class="content">
 
       <section class="welcome">
 
@@ -147,13 +35,13 @@
 
         </div>
 
-        @if (loadingBusinesses) {
+        @if (loadingBusinesses()) {
 
           <div class="business-state">
             <p>Cargando negocio...</p>
           </div>
 
-        } @else if (businessError) {
+        } @else if (businessError()) {
 
           <div class="business-state error-state">
 
@@ -173,7 +61,7 @@
 
           </div>
 
-        } @else if (!hasBusiness) {
+        } @else if (!hasBusiness()) {
 
           <div class="empty-business-card">
 
@@ -194,6 +82,7 @@
             <button
               type="button"
               class="primary-button"
+              (click)="goToCreateBusiness()"
             >
               + Crear negocio
             </button>
@@ -204,7 +93,7 @@
 
           <div class="business-list">
 
-            @for (business of businesses; track business.id) {
+            @for (business of businesses(); track business.id) {
 
               <article class="business-card">
 
@@ -244,6 +133,7 @@
                 <button
                   type="button"
                   class="secondary-button"
+                  (click)="goToBusinessDetail(business.id)"
                 >
                   Administrar negocio
                 </button>
@@ -273,30 +163,36 @@
 
         <div class="quick-actions-grid">
 
-          <article class="quick-card">
-            <div class="quick-icon">
-              +
-            </div>
+            <button
+              type="button"
+              class="quick-card"
+              (click)="goToCreateCatalog()"
+            >
+              <div class="quick-icon">+</div>
 
-            <h3>Crear catálogo</h3>
+              <h3>Crear catálogo</h3>
 
-            <p>
-              Organizá productos, servicios y precios.
-            </p>
-          </article>
+              <p>
+                Organizá productos, servicios y precios.
+              </p>
+            </button>
 
 
-          <article class="quick-card">
-            <div class="quick-icon">
-              ✎
-            </div>
+            <button
+              type="button"
+              class="quick-card"
+              (click)="goToEditBusiness()"
+            >
+              <div class="quick-icon">
+                ✎
+              </div>
 
-            <h3>Editar negocio</h3>
+              <h3>Editar negocio</h3>
 
-            <p>
-              Modificá los datos públicos de tu negocio.
-            </p>
-          </article>
+              <p>
+                Modificá los datos públicos de tu negocio.
+              </p>
+            </button>
 
 
           <article class="quick-card">
@@ -316,7 +212,3 @@
       </section>
 
     </section>
-
-  </main>
-
-</div>

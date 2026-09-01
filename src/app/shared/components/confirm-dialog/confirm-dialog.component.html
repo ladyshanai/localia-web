@@ -1,0 +1,45 @@
+<div
+  class="dialog-backdrop"
+  (click)="onCancel()"
+  aria-hidden="true"
+></div>
+
+<div
+  class="dialog-panel"
+  role="alertdialog"
+  [attr.aria-label]="title()"
+  [attr.aria-busy]="loading()"
+>
+  <h2 class="dialog-title">{{ title() }}</h2>
+
+  <p class="dialog-message">{{ message() }}</p>
+
+  @if (clarification()) {
+    <p class="dialog-clarification">{{ clarification() }}</p>
+  }
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      class="dialog-btn dialog-btn-cancel"
+      [disabled]="loading()"
+      (click)="onCancel()"
+    >
+      {{ cancelText() }}
+    </button>
+
+    <button
+      type="button"
+      class="dialog-btn dialog-btn-confirm"
+      [disabled]="loading()"
+      [attr.aria-busy]="loading()"
+      (click)="onConfirm()"
+    >
+      @if (loading()) {
+        Eliminando...
+      } @else {
+        {{ confirmText() }}
+      }
+    </button>
+  </div>
+</div>

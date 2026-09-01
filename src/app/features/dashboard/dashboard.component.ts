@@ -1,6 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthService } from '../auth/services/auth.service';
 import { BusinessService } from '../business/services/business.service';
 import { Business } from '../business/models/business';
 
@@ -10,54 +9,70 @@ import { Business } from '../business/models/business';
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit {
-  private readonly authService = inject(AuthService);
   private readonly businessService = inject(BusinessService);
   private readonly router = inject(Router);
 
-  userName = 'Usuario';
-  userPicture: string | null = null;
-
-  businesses: Business[] = [];
-
-  loadingBusinesses = true;
-  businessError = false;
-
-  constructor() {
-    const user = this.authService.getCurrentUser();
-
-    if (user) {
-      this.userName = user.name;
-      this.userPicture = user.pictureUrl ?? null;
-    }
-  }
+  businesses = signal<Business[]>([]);
+  loadingBusinesses = signal(true);
+  businessError = signal(false);
+  hasBusiness = computed(() => this.businesses().length > 0);
 
   ngOnInit(): void {
     this.loadBusinesses();
   }
 
-  get hasBusiness(): boolean {
-    return this.businesses.length > 0;
-  }
-
   loadBusinesses(): void {
-    this.loadingBusinesses = true;
-    this.businessError = false;
+    this.loadingBusinesses.set(true);
+    this.businessError.set(false);
 
     this.businessService.getBusinesses().subscribe({
       next: (businesses) => {
-        this.businesses = businesses;
-        this.loadingBusinesses = false;
+        console.log('Businesses recibidos:', businesses);
+
+        this.businesses.set(businesses ?? []);
+        this.loadingBusinesses.set(false);
+
+        console.log('loadingBusinesses:', this.loadingBusinesses());
+        console.log('hasBusiness:', this.hasBusiness());
       },
+
       error: (error) => {
-        console.error('Error cargando negocios', error);
-        this.businessError = true;
-        this.loadingBusinesses = false;
-      },
+        console.error('Error cargando negocios:', error);
+
+        this.businesses.set([]);
+        this.businessError.set(true);
+        this.loadingBusinesses.set(false);
+      }
     });
   }
 
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+  goToBusinessDetail(businessId: number): void {
+    this.router.navigate(['/business', businessId]);
+  }
+
+  goToCreateBusiness(): void {
+    this.router.navigate(['/business/create']);
+  }
+
+  goToEditBusiness(): void {
+    if (!this.hasBusiness()) {
+      this.router.navigate(['/business/create']);
+      return;
+    }
+
+    const business = this.businesses()[0];
+
+    this.router.navigate(['/business', business.id, 'edit']);
+  }
+
+  goToCreateCatalog(): void {
+    if (!this.hasBusiness()) {
+      this.router.navigate(['/business/create']);
+      return;
+    }
+
+    const business = this.businesses()[0];
+
+    this.router.navigate(['/business', business.id, 'catalogs', 'create']);
   }
 }

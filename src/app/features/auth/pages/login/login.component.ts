@@ -15,8 +15,8 @@ import { environment } from '../../../../../environments/environment';
   selector: 'app-login',
   standalone: true,
   imports: [],
-  templateUrl: './login.html',
-  styleUrl: './login.scss',
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css',
 })
 export class Login implements AfterViewInit {
   @ViewChild('googleButton', { static: true })
