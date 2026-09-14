@@ -1,0 +1,106 @@
+<div
+  class="item-detail-root"
+  [style.--color-primary]="primaryColor()"
+  [style.--color-secondary]="secondaryColor()"
+>
+  @if (loading()) {
+    <div class="state-fullscreen" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Cargando producto...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state-fullscreen" role="alert">
+      <p class="error-message">{{ error() }}</p>
+    </div>
+  } @else if (itemData(); as data) {
+    <main class="item-detail-page">
+      <div class="inner">
+        <button type="button" class="back-link" (click)="goBackToCatalog()">
+          ← Volver al catálogo
+        </button>
+
+        <section class="item-card" aria-labelledby="item-name">
+          <div class="item-media">
+            @if (hasVisibleImage()) {
+              <img
+                class="item-image"
+                [src]="data.item.imageUrl"
+                [alt]="data.item.name"
+                (error)="markImageAsFailed()"
+              />
+            } @else {
+              <div class="item-image item-image--placeholder" aria-hidden="true">
+                <span>{{ data.item.name.charAt(0) }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="item-content">
+            <div class="item-header">
+              <div>
+                <h1 class="item-name" id="item-name">{{ data.item.name }}</h1>
+                @if (!data.item.available) {
+                  <p class="availability-badge" role="status">No disponible</p>
+                }
+              </div>
+
+              <div class="price-block" aria-label="Precio">
+                @if (data.item.promotionalPrice !== null) {
+                  <span class="price-original">
+                    {{ data.item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                  </span>
+                  <span class="price-current price-current--promo">
+                    {{ data.item.promotionalPrice | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                  </span>
+                } @else {
+                  <span class="price-current">
+                    {{ data.item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
+                  </span>
+                }
+                @if (data.item.unit) {
+                  <span class="price-unit">por {{ data.item.unit }}</span>
+                }
+              </div>
+            </div>
+
+            @if (data.item.description) {
+              <section class="content-section" aria-labelledby="item-description-title">
+                <h2 class="section-title" id="item-description-title">Descripción</h2>
+                <p class="item-description">{{ data.item.description }}</p>
+              </section>
+            }
+
+            <section class="content-section business-summary" aria-labelledby="business-summary-title">
+              <h2 class="section-title" id="business-summary-title">Sobre el negocio</h2>
+              <p class="business-name">{{ data.business.name }}</p>
+              @if (data.business.description) {
+                <p class="business-text">{{ data.business.description }}</p>
+              }
+              @if (data.business.address) {
+                <p class="business-text">{{ data.business.address }}</p>
+              }
+              <p class="catalog-reference">
+                Catálogo: <strong>{{ data.catalog.name }}</strong>
+              </p>
+            </section>
+
+            @if (whatsappLink(); as whatsappLink) {
+              <a
+                class="whatsapp-button"
+                [href]="whatsappLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Contactar por WhatsApp
+              </a>
+            }
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        <p>Creado con <span class="footer__brand">Localia</span></p>
+      </footer>
+    </main>
+  }
+</div>

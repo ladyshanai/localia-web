@@ -63,6 +63,32 @@
   font-weight: 600;
 }
 
+.checkbox-group {
+  gap: 10px;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3126;
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.checkbox-help {
+  color: #6d7569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 input,
 textarea,
 select {

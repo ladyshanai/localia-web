@@ -6,6 +6,7 @@ import { environment } from '../../../../environments/environment';
 import {
   PublicBusinessPageResponse,
   PublicCatalogResponse,
+  PublicItemDetailResponse,
 } from '../models/public-catalog';
 
 @Injectable({
@@ -21,6 +22,16 @@ export class PublicCatalogService {
   ): Observable<PublicCatalogResponse> {
     return this.http.get<PublicCatalogResponse>(
       `${this.apiUrl}/${businessSlug}/catalogs/${catalogId}`
+    );
+  }
+
+  getPublicItem(
+    businessSlug: string,
+    catalogId: number,
+    itemId: number
+  ): Observable<PublicItemDetailResponse> {
+    return this.http.get<PublicItemDetailResponse>(
+      `${this.apiUrl}/${businessSlug}/catalogs/${catalogId}/items/${itemId}`
     );
   }
 

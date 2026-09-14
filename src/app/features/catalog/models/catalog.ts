@@ -4,6 +4,7 @@ export interface Catalog {
   name: string;
   description?: string;
   currency: string;
+  whatsappEnabled: boolean;
   active: boolean;
   displayOrder: number;
 }

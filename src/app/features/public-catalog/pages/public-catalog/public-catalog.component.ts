@@ -36,6 +36,7 @@ export class PublicCatalogComponent implements OnInit {
     () => this.catalogData()?.business.secondaryColor || '#d1d5db'
   );
   readonly businessName = computed(() => this.catalogData()?.business.name ?? '');
+  readonly failedImages = signal<Set<number>>(new Set());
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -54,6 +55,7 @@ export class PublicCatalogComponent implements OnInit {
       this.businessSlug = businessSlug;
       this.catalogId = catalogId;
       this.catalogData.set(null);
+      this.failedImages.set(new Set());
       this.error.set(null);
       this.loadCatalog();
     });
@@ -69,6 +71,7 @@ export class PublicCatalogComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.catalogData.set(null);
+    this.failedImages.set(new Set());
 
     this.publicCatalogService.getPublicCatalog(this.businessSlug, this.catalogId).subscribe({
       next: (data) => {
@@ -85,5 +88,21 @@ export class PublicCatalogComponent implements OnInit {
 
   goToBusiness(): void {
     this.router.navigate(['/', this.businessSlug]);
+  }
+
+  goToItem(itemId: number): void {
+    this.router.navigate(['/', this.businessSlug, 'catalog', this.catalogId, 'item', itemId]);
+  }
+
+  hasVisibleImage(item: PublicItem): boolean {
+    return Boolean(item.imageUrl) && !this.failedImages().has(item.id);
+  }
+
+  markImageAsFailed(itemId: number): void {
+    this.failedImages.update((current) => {
+      const next = new Set(current);
+      next.add(itemId);
+      return next;
+    });
   }
 }

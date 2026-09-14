@@ -29,6 +29,7 @@ export class EditCatalogComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(150)]],
     description: ['', Validators.maxLength(1000)],
     currency: ['ARS', Validators.required],
+    whatsappEnabled: [false],
   });
 
   ngOnInit(): void {
@@ -61,12 +62,14 @@ export class EditCatalogComponent implements OnInit {
           name: '',
           description: '',
           currency: 'ARS',
+          whatsappEnabled: false,
         });
 
         this.form.patchValue({
           name: catalog.name,
           description: catalog.description ?? '',
           currency: catalog.currency,
+          whatsappEnabled: catalog.whatsappEnabled ?? false,
         });
 
         this.loading.set(false);

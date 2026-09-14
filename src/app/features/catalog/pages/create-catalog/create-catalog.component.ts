@@ -26,6 +26,7 @@ export class CreateCatalogComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(150)]],
     description: ['', Validators.maxLength(1000)],
     currency: ['ARS', Validators.required],
+    whatsappEnabled: [false],
   });
 
   ngOnInit(): void {

@@ -82,6 +82,9 @@ export class DashboardComponent implements OnInit {
       return;
     }
 
-    this.router.navigate(['/business', businessId]);
+    this.router.navigate(
+      ['/business', businessId],
+      { fragment: 'share' },
+    );
   }
 }

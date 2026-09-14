@@ -76,49 +76,67 @@
 
       <!-- FEATURED -->
       @if (featuredItems().length > 0) {
-        <section class="section featured-section" aria-labelledby="featured-heading">
-          <div class="section__header">
-            <span class="section__badge featured-badge" aria-hidden="true">&#11088;</span>
-            <h2 class="section__title" id="featured-heading">Destacados</h2>
+        <section class="category-block featured-block" aria-labelledby="featured-heading">
+          <div class="category-block__header">
+            <span class="category-block__badge featured-badge" aria-hidden="true">&#11088;</span>
+            <h2 class="category-block__title" id="featured-heading">Destacados</h2>
           </div>
-          <ul class="items-grid" role="list">
+          <ul class="items-list" role="list">
             @for (item of featuredItems(); track item.id) {
               <li
-                class="item-card"
-                [class.item-card--unavailable]="!item.available"
-                [class.item-card--no-image]="!item.imageUrl"
+                class="item-row"
+                tabindex="0"
+                role="link"
+                [class.item-row--unavailable]="!item.available"
+                [class.item-row--featured]="item.featured"
+                (click)="goToItem(item.id)"
+                (keydown.enter)="goToItem(item.id)"
+                (keydown.space)="goToItem(item.id); $event.preventDefault()"
               >
-                <span class="item-card__featured-ribbon" aria-label="Destacado">&#11088;</span>
-                @if (item.imageUrl) {
-                  <div class="item-card__image-wrapper">
-                    <img class="item-card__image" [src]="item.imageUrl" [alt]="item.name" />
+                @if (hasVisibleImage(item)) {
+                  <div class="item-row__image-wrapper">
+                    <img
+                      class="item-row__image"
+                      [src]="item.imageUrl"
+                      [alt]="item.name"
+                      (error)="markImageAsFailed(item.id)"
+                    />
+                  </div>
+                } @else {
+                  <div class="item-row__image-wrapper">
+                    <div class="item-row__placeholder" aria-hidden="true">{{ item.name.charAt(0) }}</div>
                   </div>
                 }
-                <div class="item-card__body">
-                  <h3 class="item-card__name">{{ item.name }}</h3>
+                <div class="item-row__body">
+                  <div class="item-row__title-line">
+                    <h3 class="item-row__name">{{ item.name }}</h3>
+                    @if (item.featured) {
+                      <span class="item-row__featured-indicator" aria-hidden="true"></span>
+                    }
+                  </div>
                   @if (item.description) {
-                    <p class="item-card__description">{{ item.description }}</p>
+                    <p class="item-row__description">{{ item.description }}</p>
                   }
-                  @if (item.unit) {
-                    <p class="item-card__unit">{{ item.unit }}</p>
-                  }
-                  <div class="item-card__footer">
-                    <div class="item-card__pricing">
+                  <div class="item-row__footer">
+                    <div class="item-row__pricing">
                       @if (item.promotionalPrice !== null) {
-                        <span class="price price--original">
+                        <span class="item-row__price item-row__price--original">
                           {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                         </span>
-                        <span class="price price--promo">
+                        <span class="item-row__price item-row__price--promo">
                           {{ item.promotionalPrice | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                         </span>
                       } @else {
-                        <span class="price">
+                        <span class="item-row__price">
                           {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                         </span>
                       }
+                      @if (item.unit) {
+                        <span class="item-row__unit">{{ item.unit }}</span>
+                      }
                     </div>
                     @if (!item.available) {
-                      <span class="badge-unavailable" role="status">No disponible</span>
+                      <span class="item-row__badge" role="status">No disponible</span>
                     }
                   </div>
                 </div>
@@ -130,55 +148,71 @@
 
       <!-- CATEGORIES -->
       @for (category of data.categories; track category.id) {
-        <section
-          class="section category-section"
-          [attr.aria-labelledby]="'cat-' + category.id"
-        >
-          <div class="section__header">
-            <h2 class="section__title" [id]="'cat-' + category.id">{{ category.name }}</h2>
+        <section class="category-block" [attr.aria-labelledby]="'cat-' + category.id">
+          <div class="category-block__header">
+            <h2 class="category-block__title" [id]="'cat-' + category.id">{{ category.name }}</h2>
           </div>
           @if (category.description) {
             <p class="category__description">{{ category.description }}</p>
           }
 
           @if (category.items.length > 0) {
-            <ul class="items-grid" role="list">
+            <ul class="items-list" role="list">
               @for (item of category.items; track item.id) {
                 <li
-                  class="item-card"
-                  [class.item-card--unavailable]="!item.available"
-                  [class.item-card--no-image]="!item.imageUrl"
+                  class="item-row"
+                  tabindex="0"
+                  role="link"
+                  [class.item-row--unavailable]="!item.available"
+                  [class.item-row--featured]="item.featured"
+                  (click)="goToItem(item.id)"
+                  (keydown.enter)="goToItem(item.id)"
+                  (keydown.space)="goToItem(item.id); $event.preventDefault()"
                 >
-                  @if (item.imageUrl) {
-                    <div class="item-card__image-wrapper">
-                      <img class="item-card__image" [src]="item.imageUrl" [alt]="item.name" />
+                  @if (hasVisibleImage(item)) {
+                    <div class="item-row__image-wrapper">
+                      <img
+                        class="item-row__image"
+                        [src]="item.imageUrl"
+                        [alt]="item.name"
+                        (error)="markImageAsFailed(item.id)"
+                      />
+                    </div>
+                  } @else {
+                    <div class="item-row__image-wrapper">
+                      <div class="item-row__placeholder" aria-hidden="true">{{ item.name.charAt(0) }}</div>
                     </div>
                   }
-                  <div class="item-card__body">
-                    <h3 class="item-card__name">{{ item.name }}</h3>
+                  <div class="item-row__body">
+                    <div class="item-row__title-line">
+                      <h3 class="item-row__name">{{ item.name }}</h3>
+                      @if (item.featured) {
+                        <span class="item-row__featured-indicator" aria-hidden="true"></span>
+                      }
+                    </div>
                     @if (item.description) {
-                      <p class="item-card__description">{{ item.description }}</p>
+                      <p class="item-row__description">{{ item.description }}</p>
                     }
-                    @if (item.unit) {
-                      <p class="item-card__unit">{{ item.unit }}</p>
-                    }
-                    <div class="item-card__footer">
-                      <div class="item-card__pricing">
+                    <div class="item-row__footer">
+                      <div class="item-row__pricing">
                         @if (item.promotionalPrice !== null) {
-                          <span class="price price--original">
+                          <span class="item-row__price item-row__price--original">
                             {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                           </span>
-                          <span class="price price--promo">
+                          <span class="item-row__price item-row__price--promo">
                             {{ item.promotionalPrice | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                           </span>
                         } @else {
-                          <span class="price">
+                          <span class="item-row__price">
                             {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                           </span>
                         }
+                        @if (item.unit) {
+                          <span class="item-row__unit">{{ item.unit }}</span>
+                        }
                       </div>
                       @if (!item.available) {
-                        <span class="badge-unavailable" role="status">No disponible</span>
+                        <span class="item-row__badge" role="status">No disponible</span>
                       }
                     </div>
                   </div>

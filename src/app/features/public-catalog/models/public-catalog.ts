@@ -17,6 +17,7 @@ export interface PublicCatalogInfo {
   name: string;
   description: string;
   currency: string;
+  whatsappEnabled: boolean;
 }
 
 export interface PublicBusinessCatalog {
@@ -49,6 +50,12 @@ export interface PublicCatalogResponse {
   business: PublicBusiness;
   catalog: PublicCatalogInfo;
   categories: PublicCategory[];
+}
+
+export interface PublicItemDetailResponse {
+  business: PublicBusiness;
+  catalog: PublicCatalogInfo;
+  item: PublicItem;
 }
 
 export interface PublicBusinessPageResponse {
