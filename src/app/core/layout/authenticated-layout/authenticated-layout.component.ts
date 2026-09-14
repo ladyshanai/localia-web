@@ -1,8 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 
 import { AuthService } from '../../../features/auth/services/auth.service';
+import { Business } from '../../../features/business/models/business';
 import { BusinessService } from '../../../features/business/services/business.service';
+import { BusinessContextService } from '../../services/business-context.service';
 
 @Component({
   selector: 'app-authenticated-layout',
@@ -14,56 +17,117 @@ export class AuthenticatedLayoutComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly businessService = inject(BusinessService);
+  private readonly businessContextService = inject(BusinessContextService);
 
   protected readonly user = this.authService.getCurrentUser();
-  protected readonly businessId = signal<number | null>(null);
+  protected readonly selectedBusinessId = this.businessContextService.selectedBusinessId;
+  protected readonly businesses = signal<Business[]>([]);
+  protected readonly businessesLoading = signal(false);
 
   ngOnInit(): void {
-    const routeBusinessId = this.getBusinessIdFromUrl();
-    if (routeBusinessId) {
-      this.businessId.set(routeBusinessId);
+    this.loadBusinesses();
+    this.syncBusinessContextFromUrl();
+
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+      )
+      .subscribe(() => {
+        this.syncBusinessContextFromUrl();
+      });
+  }
+
+  protected onBusinessChange(event: Event): void {
+    const target = event.target as HTMLSelectElement | null;
+    const rawValue = target?.value;
+
+    if (!rawValue) {
       return;
     }
 
-    this.businessService.getBusinesses().subscribe({
-      next: (businesses) => {
-        const first = businesses?.[0];
-        if (first) {
-          this.businessId.set(first.id);
-        }
-      },
-      error: () => {},
-    });
+    const nextBusinessId = Number(rawValue);
+
+    if (!Number.isInteger(nextBusinessId) || nextBusinessId <= 0) {
+      return;
+    }
+
+    this.businessContextService.setBusinessId(nextBusinessId);
+    this.router.navigate(['/business', nextBusinessId]);
   }
 
-  protected getCurrentBusinessId(): number | null {
-    return this.businessId() ?? this.getBusinessIdFromUrl();
+  protected isDashboardSection(): boolean {
+    return this.router.url === '/dashboard';
   }
 
-  protected isSection(segment: string): boolean {
-    return this.router.url.includes(`/${segment}`);
+  protected isBusinessSection(): boolean {
+    return /^\/business\/\d+(?:\/edit)?$/.test(this.router.url);
   }
 
   protected isCatalogsSection(): boolean {
-    return /\/business\/\d+\/catalogs(?:\/|$)/.test(this.router.url);
+    return /^\/business\/\d+\/catalogs(?:\/.*)?$/.test(this.router.url);
+  }
+
+  protected isCreateBusinessSection(): boolean {
+    return this.router.url === '/business/create';
+  }
+
+  protected getCurrentBusinessId(): number | null {
+    return this.selectedBusinessId() ?? this.getBusinessIdFromUrl();
   }
 
   protected goToBusiness(): void {
     const id = this.getCurrentBusinessId();
-    if (id) {
+
+    if (id !== null) {
       this.router.navigate(['/business', id]);
     }
   }
 
   protected goToCatalogs(): void {
     const id = this.getCurrentBusinessId();
-    if (id) {
+
+    if (id !== null) {
       this.router.navigate(['/business', id, 'catalogs']);
     }
   }
 
+  private loadBusinesses(): void {
+    this.businessesLoading.set(true);
+
+    this.businessService.getBusinesses().subscribe({
+      next: (businesses) => {
+        const normalizedBusinesses = businesses ?? [];
+        this.businesses.set(normalizedBusinesses);
+        this.businessesLoading.set(false);
+
+        const selectedBusinessId = this.businessContextService.selectedBusinessId();
+        if (
+          selectedBusinessId !== null &&
+          !normalizedBusinesses.some((business) => business.id === selectedBusinessId)
+        ) {
+          this.businessContextService.clear();
+        }
+      },
+      error: () => {
+        this.businesses.set([]);
+        this.businessesLoading.set(false);
+      },
+    });
+  }
+
+  private syncBusinessContextFromUrl(): void {
+    const businessId = this.getBusinessIdFromUrl();
+
+    if (businessId === null) {
+      return;
+    }
+
+    this.businessContextService.setBusinessId(businessId);
+  }
+
   private getBusinessIdFromUrl(): number | null {
     const match = this.router.url.match(/\/business\/(\d+)(?:\/|$)/);
+
     if (!match) {
       return null;
     }
@@ -74,6 +138,7 @@ export class AuthenticatedLayoutComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
+    this.businessContextService.clear();
     this.router.navigate(['/login']);
   }
 }

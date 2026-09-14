@@ -17,8 +17,8 @@ export class EditCatalogComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly catalogService = inject(CatalogService);
 
-  readonly businessId = Number(this.route.snapshot.paramMap.get('businessId'));
-  readonly catalogId = Number(this.route.snapshot.paramMap.get('catalogId'));
+  businessId = 0;
+  catalogId = 0;
 
   readonly loading = signal(true);
   readonly submitting = signal(false);
@@ -32,16 +32,23 @@ export class EditCatalogComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (
-      Number.isNaN(this.businessId) || this.businessId <= 0 ||
-      Number.isNaN(this.catalogId) || this.catalogId <= 0
-    ) {
-      this.loadError.set('No pudimos identificar el catálogo.');
-      this.loading.set(false);
-      return;
-    }
+    this.route.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+      const catalogId = Number(params.get('catalogId'));
 
-    this.loadCatalog();
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0) {
+        this.businessId = 0;
+        this.catalogId = 0;
+        this.loadError.set('No pudimos identificar el catálogo.');
+        this.loading.set(false);
+        return;
+      }
+
+      this.businessId = businessId;
+      this.catalogId = catalogId;
+      this.submitError.set(null);
+      this.loadCatalog();
+    });
   }
 
   loadCatalog(): void {
@@ -50,6 +57,12 @@ export class EditCatalogComponent implements OnInit {
 
     this.catalogService.getCatalog(this.businessId, this.catalogId).subscribe({
       next: (catalog) => {
+        this.form.reset({
+          name: '',
+          description: '',
+          currency: 'ARS',
+        });
+
         this.form.patchValue({
           name: catalog.name,
           description: catalog.description ?? '',

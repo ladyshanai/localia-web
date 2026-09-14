@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -29,15 +29,15 @@ const promotionalPriceLessThanPrice: ValidatorFn = (
   templateUrl: './create-item.component.html',
   styleUrl: './create-item.component.css',
 })
-export class CreateItemComponent {
+export class CreateItemComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly itemService = inject(ItemService);
 
-  readonly businessId = Number(this.route.snapshot.paramMap.get('businessId'));
-  readonly catalogId = Number(this.route.snapshot.paramMap.get('catalogId'));
-  readonly categoryId = Number(this.route.snapshot.paramMap.get('categoryId'));
+  businessId = 0;
+  catalogId = 0;
+  categoryId = 0;
 
   readonly submitting = signal(false);
   readonly submitError = signal<string | null>(null);
@@ -54,12 +54,29 @@ export class CreateItemComponent {
     { validators: promotionalPriceLessThanPrice }
   );
 
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+      const catalogId = Number(params.get('catalogId'));
+      const categoryId = Number(params.get('categoryId'));
+
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0) {
+        this.businessId = 0;
+        this.catalogId = 0;
+        this.categoryId = 0;
+        this.submitError.set('No pudimos identificar la categoría.');
+        return;
+      }
+
+      this.businessId = businessId;
+      this.catalogId = catalogId;
+      this.categoryId = categoryId;
+      this.submitError.set(null);
+    });
+  }
+
   submit(): void {
-    if (
-      Number.isNaN(this.businessId) || this.businessId <= 0 ||
-      Number.isNaN(this.catalogId) || this.catalogId <= 0 ||
-      Number.isNaN(this.categoryId) || this.categoryId <= 0
-    ) {
+    if (!Number.isInteger(this.businessId) || this.businessId <= 0 || !Number.isInteger(this.catalogId) || this.catalogId <= 0 || !Number.isInteger(this.categoryId) || this.categoryId <= 0) {
       this.submitError.set('No pudimos identificar la categoría.');
       return;
     }

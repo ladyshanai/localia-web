@@ -359,6 +359,21 @@
   line-height: 1.5;
 }
 
+.share-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.share-disabled-copy {
+  color: #70756d;
+}
+
+.share-action {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
 
 /* Responsive */
 

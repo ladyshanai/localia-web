@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -11,14 +11,14 @@ import { CategoryService } from '../../services/category.service';
   templateUrl: './create-category.component.html',
   styleUrl: './create-category.component.css',
 })
-export class CreateCategoryComponent {
+export class CreateCategoryComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly categoryService = inject(CategoryService);
 
-  readonly businessId = Number(this.route.snapshot.paramMap.get('businessId'));
-  readonly catalogId = Number(this.route.snapshot.paramMap.get('catalogId'));
+  businessId = 0;
+  catalogId = 0;
 
   readonly submitting = signal(false);
   readonly submitError = signal<string | null>(null);
@@ -28,11 +28,26 @@ export class CreateCategoryComponent {
     description: ['', Validators.maxLength(1000)],
   });
 
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+      const catalogId = Number(params.get('catalogId'));
+
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0) {
+        this.businessId = 0;
+        this.catalogId = 0;
+        this.submitError.set('No pudimos identificar el catálogo.');
+        return;
+      }
+
+      this.businessId = businessId;
+      this.catalogId = catalogId;
+      this.submitError.set(null);
+    });
+  }
+
   submit(): void {
-    if (
-      Number.isNaN(this.businessId) || this.businessId <= 0 ||
-      Number.isNaN(this.catalogId) || this.catalogId <= 0
-    ) {
+    if (!Number.isInteger(this.businessId) || this.businessId <= 0 || !Number.isInteger(this.catalogId) || this.catalogId <= 0) {
       this.submitError.set('No pudimos identificar el catálogo.');
       return;
     }

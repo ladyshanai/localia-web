@@ -3,7 +3,6 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import {
-  PublicBusiness,
   PublicBusinessPageResponse,
 } from '../../models/public-catalog';
 import { PublicCatalogService } from '../../services/public-catalog.service';
@@ -19,7 +18,7 @@ export class PublicBusinessComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly publicCatalogService = inject(PublicCatalogService);
 
-  readonly businessSlug = this.route.snapshot.paramMap.get('businessSlug') ?? '';
+  businessSlug = '';
   readonly businessData = signal<PublicBusinessPageResponse | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -34,11 +33,34 @@ export class PublicBusinessComponent implements OnInit {
   readonly catalogs = computed(() => this.businessData()?.catalogs ?? []);
 
   ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => {
+      const slug = params.get('businessSlug')?.trim() ?? '';
+
+      if (!slug) {
+        this.businessSlug = '';
+        this.businessData.set(null);
+        this.error.set('No pudimos identificar el negocio.');
+        this.loading.set(false);
+        return;
+      }
+
+      this.businessSlug = slug;
+      this.businessData.set(null);
+      this.error.set(null);
+      this.loadBusiness();
+    });
+  }
+
+  loadBusiness(): void {
     if (!this.businessSlug) {
       this.error.set('No pudimos identificar el negocio.');
       this.loading.set(false);
       return;
     }
+
+    this.loading.set(true);
+    this.error.set(null);
+    this.businessData.set(null);
 
     this.publicCatalogService.getPublicBusiness(this.businessSlug).subscribe({
       next: (data) => {

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Business } from '../models/business';
 import { CreateBusinessRequest } from '../models/create-business-request';
+import { UpdateBusinessPublicationRequest } from '../models/update-business-publication-request';
 import { UpdateBusinessRequest } from '../models/update-business-request';
 
 @Injectable({
@@ -31,5 +32,10 @@ export class BusinessService {
     request: UpdateBusinessRequest
   ): Observable<Business> {
     return this.http.put<Business>(`${this.apiUrl}/${id}`, request);
+  }
+
+  updatePublication(businessId: number, published: boolean): Observable<Business> {
+    const request: UpdateBusinessPublicationRequest = { published };
+    return this.http.patch<Business>(`${this.apiUrl}/${businessId}/publication`, request);
   }
 }

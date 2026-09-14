@@ -195,16 +195,31 @@
             </button>
 
 
-          <article class="quick-card">
+          <article class="quick-card share-card">
             <div class="quick-icon">
               ↗
             </div>
 
-            <h3>Compartir</h3>
+            <h3>Compartir negocio</h3>
 
-            <p>
-              Próximamente vas a poder compartir tu catálogo.
-            </p>
+            @if (selectedBusinessId() === null) {
+              <p class="share-disabled-copy">
+                Seleccioná un negocio para acceder a sus opciones de publicación y compartir.
+              </p>
+            } @else {
+              <p>
+                Compartí el enlace público y el código QR de tu negocio.
+              </p>
+            }
+
+            <button
+              type="button"
+              class="secondary-button share-action"
+              [disabled]="selectedBusinessId() === null"
+              (click)="goToShareBusiness()"
+            >
+              Ir a compartir
+            </button>
           </article>
 
         </div>

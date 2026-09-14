@@ -35,10 +35,10 @@ export class EditItemComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly itemService = inject(ItemService);
 
-  readonly businessId = Number(this.route.snapshot.paramMap.get('businessId'));
-  readonly catalogId = Number(this.route.snapshot.paramMap.get('catalogId'));
-  readonly categoryId = Number(this.route.snapshot.paramMap.get('categoryId'));
-  readonly itemId = Number(this.route.snapshot.paramMap.get('itemId'));
+  businessId = 0;
+  catalogId = 0;
+  categoryId = 0;
+  itemId = 0;
 
   readonly loading = signal(true);
   readonly submitting = signal(false);
@@ -58,18 +58,40 @@ export class EditItemComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    if (
-      Number.isNaN(this.businessId) || this.businessId <= 0 ||
-      Number.isNaN(this.catalogId) || this.catalogId <= 0 ||
-      Number.isNaN(this.categoryId) || this.categoryId <= 0 ||
-      Number.isNaN(this.itemId) || this.itemId <= 0
-    ) {
-      this.loadError.set('No pudimos identificar el producto.');
-      this.loading.set(false);
-      return;
-    }
+    this.route.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+      const catalogId = Number(params.get('catalogId'));
+      const categoryId = Number(params.get('categoryId'));
+      const itemId = Number(params.get('itemId'));
 
-    this.loadItem();
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0 || !Number.isInteger(itemId) || itemId <= 0) {
+        this.businessId = 0;
+        this.catalogId = 0;
+        this.categoryId = 0;
+        this.itemId = 0;
+        this.loadError.set('No pudimos identificar el producto.');
+        this.loading.set(false);
+        this.submitError.set(null);
+        return;
+      }
+
+      this.businessId = businessId;
+      this.catalogId = catalogId;
+      this.categoryId = categoryId;
+      this.itemId = itemId;
+      this.loadError.set(null);
+      this.submitError.set(null);
+      this.submitting.set(false);
+      this.form.reset({
+        name: '',
+        description: '',
+        price: undefined,
+        promotionalPrice: undefined,
+        unit: '',
+        imageUrl: '',
+      });
+      this.loadItem();
+    });
   }
 
   loadItem(): void {

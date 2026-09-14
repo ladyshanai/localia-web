@@ -24,8 +24,8 @@ export class CatalogDetailComponent implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly businessService = inject(BusinessService);
 
-  readonly businessId = Number(this.route.snapshot.paramMap.get('businessId'));
-  readonly catalogId = Number(this.route.snapshot.paramMap.get('catalogId'));
+  businessId = 0;
+  catalogId = 0;
 
   readonly catalog = signal<Catalog | null>(null);
   readonly categories = signal<Category[]>([]);
@@ -65,16 +65,30 @@ export class CatalogDetailComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (
-      Number.isNaN(this.businessId) || this.businessId <= 0 ||
-      Number.isNaN(this.catalogId) || this.catalogId <= 0
-    ) {
-      this.loadError.set('No pudimos identificar el catálogo.');
-      this.loading.set(false);
-      return;
-    }
+    this.route.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+      const catalogId = Number(params.get('catalogId'));
 
-    this.loadCatalog();
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0) {
+        this.businessId = 0;
+        this.catalogId = 0;
+        this.catalog.set(null);
+        this.categories.set([]);
+        this.business.set(null);
+        this.copySuccess.set(false);
+        this.loadError.set('No pudimos identificar el catálogo.');
+        this.loading.set(false);
+        return;
+      }
+
+      this.businessId = businessId;
+      this.catalogId = catalogId;
+      this.catalog.set(null);
+      this.categories.set([]);
+      this.business.set(null);
+      this.copySuccess.set(false);
+      this.loadCatalog();
+    });
   }
 
   loadCatalog(): void {
@@ -87,6 +101,10 @@ export class CatalogDetailComponent implements OnInit {
       business: this.businessService.getBusinessById(this.businessId),
     }).subscribe({
       next: ({ catalog, categories, business }) => {
+        if (this.businessId <= 0 || this.catalogId <= 0) {
+          return;
+        }
+
         this.catalog.set(catalog);
         this.categories.set(categories ?? []);
         this.business.set(business);

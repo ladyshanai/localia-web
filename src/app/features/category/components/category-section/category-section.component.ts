@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, effect, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Category } from '../../models/category';
@@ -13,7 +13,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
   templateUrl: './category-section.component.html',
   styleUrl: './category-section.component.css',
 })
-export class CategorySectionComponent implements OnInit {
+export class CategorySectionComponent {
   private readonly itemService = inject(ItemService);
   private readonly router = inject(Router);
 
@@ -38,21 +38,27 @@ export class CategorySectionComponent implements OnInit {
   readonly featuredLoading = signal<Set<number>>(new Set());
   readonly featuredError = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.itemService
-      .getItems(this.businessId(), this.catalogId(), this.category().id)
-      .subscribe({
-        next: (items) => {
-          this.items.set(items ?? []);
-          this.loading.set(false);
-        },
-        error: (err) => {
-          console.error('Error cargando items:', err);
-          this.loadError.set('No pudimos cargar los productos.');
-          this.loading.set(false);
-        },
-      });
-  }
+  private readonly reloadEffect = effect(() => {
+    const businessId = this.businessId();
+    const catalogId = this.catalogId();
+    const categoryId = this.category().id;
+
+    this.loading.set(true);
+    this.loadError.set(null);
+    this.items.set([]);
+
+    this.itemService.getItems(businessId, catalogId, categoryId).subscribe({
+      next: (items) => {
+        this.items.set(items ?? []);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Error cargando items:', err);
+        this.loadError.set('No pudimos cargar los productos.');
+        this.loading.set(false);
+      },
+    });
+  });
 
   goToCreateItem(): void {
     this.router.navigate([

@@ -229,6 +229,24 @@
   line-height: 1.6;
 }
 
+.publication-error {
+  color: #b91c1c;
+}
+
+.publication-action {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.publication-help {
+  margin: 0;
+  font-size: 14px;
+  color: #6f746a;
+  line-height: 1.6;
+}
+
 .share-qr-group {
   display: flex;
   flex-direction: column;
@@ -451,6 +469,10 @@
   }
 
   .secondary-button {
+    width: 100%;
+  }
+
+  .primary-button {
     width: 100%;
   }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -11,7 +11,7 @@ import { CatalogService } from '../../services/catalog.service';
   templateUrl: './create-catalog.component.html',
   styleUrl: './create-catalog.component.css',
 })
-export class CreateCatalogComponent {
+export class CreateCatalogComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -20,7 +20,7 @@ export class CreateCatalogComponent {
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
-  readonly businessId = Number(this.route.snapshot.paramMap.get('businessId'));
+  businessId = 0;
 
   readonly form = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(150)]],
@@ -28,8 +28,23 @@ export class CreateCatalogComponent {
     currency: ['ARS', Validators.required],
   });
 
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+
+      if (!Number.isInteger(businessId) || businessId <= 0) {
+        this.businessId = 0;
+        this.errorMessage.set('No pudimos identificar el negocio.');
+        return;
+      }
+
+      this.businessId = businessId;
+      this.errorMessage.set(null);
+    });
+  }
+
   submit(): void {
-    if (Number.isNaN(this.businessId) || this.businessId <= 0) {
+    if (!Number.isInteger(this.businessId) || this.businessId <= 0) {
       this.errorMessage.set('No pudimos identificar el negocio.');
       return;
     }

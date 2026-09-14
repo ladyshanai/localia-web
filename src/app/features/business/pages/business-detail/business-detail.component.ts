@@ -7,11 +7,12 @@ import { Business } from '../../models/business';
 import { BusinessService } from '../../services/business.service';
 import { Catalog } from '../../../catalog/models/catalog';
 import { CatalogService } from '../../../catalog/services/catalog.service';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-business-detail',
-  imports: [],
+  imports: [ConfirmDialogComponent],
   templateUrl: './business-detail.component.html',
   styleUrl: './business-detail.component.css',
 })
@@ -21,7 +22,7 @@ export class BusinessDetailComponent implements OnInit {
   private readonly businessService = inject(BusinessService);
   private readonly catalogService = inject(CatalogService);
 
-  readonly businessId = Number(this.route.snapshot.paramMap.get('businessId'));
+  businessId: number | null = null;
 
   readonly business = signal<Business | null>(null);
   readonly catalogs = signal<Catalog[]>([]);
@@ -29,6 +30,9 @@ export class BusinessDetailComponent implements OnInit {
   readonly error = signal(false);
   readonly copySuccess = signal(false);
   readonly qrDataUrl = signal('');
+  readonly publicationLoading = signal(false);
+  readonly publicationError = signal<string | null>(null);
+  readonly showUnpublishDialog = signal(false);
 
   readonly hasCatalogs = computed(() => this.catalogs().length > 0);
   readonly catalogCount = computed(() => this.catalogs().length);
@@ -47,24 +51,44 @@ export class BusinessDetailComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    if (Number.isNaN(this.businessId) || this.businessId <= 0) {
+    this.route.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+
+      if (!Number.isInteger(businessId) || businessId <= 0) {
+        this.businessId = null;
+        this.business.set(null);
+        this.catalogs.set([]);
+        this.error.set(true);
+        this.loading.set(false);
+        return;
+      }
+
+      this.businessId = businessId;
+      this.loadBusiness();
+    });
+  }
+
+  loadBusiness(): void {
+    const currentBusinessId = this.businessId;
+
+    if (currentBusinessId === null || !Number.isInteger(currentBusinessId) || currentBusinessId <= 0) {
       this.error.set(true);
       this.loading.set(false);
       return;
     }
 
-    this.loadBusiness();
-  }
-
-  loadBusiness(): void {
     this.loading.set(true);
     this.error.set(false);
 
     forkJoin({
-      business: this.businessService.getBusinessById(this.businessId),
-      catalogs: this.catalogService.getCatalogs(this.businessId),
+      business: this.businessService.getBusinessById(currentBusinessId),
+      catalogs: this.catalogService.getCatalogs(currentBusinessId),
     }).subscribe({
       next: ({ business, catalogs }) => {
+        if (this.businessId !== currentBusinessId) {
+          return;
+        }
+
         this.business.set(business);
         this.catalogs.set(catalogs ?? []);
         this.copySuccess.set(false);
@@ -72,6 +96,10 @@ export class BusinessDetailComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => {
+        if (this.businessId !== currentBusinessId) {
+          return;
+        }
+
         this.error.set(true);
         this.qrDataUrl.set('');
         this.loading.set(false);
@@ -94,19 +122,100 @@ export class BusinessDetailComponent implements OnInit {
   }
 
   goToEdit(): void {
+    if (this.businessId === null) {
+      return;
+    }
+
     this.router.navigate(['/business', this.businessId, 'edit']);
   }
 
   goToCreateCatalog(): void {
+    if (this.businessId === null) {
+      return;
+    }
+
     this.router.navigate(['/business', this.businessId, 'catalogs', 'create']);
   }
 
   goToCatalogList(): void {
+    if (this.businessId === null) {
+      return;
+    }
+
     this.router.navigate(['/business', this.businessId, 'catalogs']);
   }
 
   goToCatalog(catalogId: number): void {
+    if (this.businessId === null) {
+      return;
+    }
+
     this.router.navigate(['/business', this.businessId, 'catalogs', catalogId]);
+  }
+
+  publishBusiness(): void {
+    if (this.businessId === null) {
+      return;
+    }
+
+    this.publicationLoading.set(true);
+    this.publicationError.set(null);
+
+    this.businessService.updatePublication(this.businessId, true).subscribe({
+      next: (business) => {
+        if (this.businessId === null) {
+          return;
+        }
+
+        this.business.set(business);
+        this.publicationLoading.set(false);
+        this.copySuccess.set(false);
+        this.updateQrCode();
+      },
+      error: (err: unknown) => {
+        this.publicationError.set(this.getPublicationErrorMessage(err));
+        this.publicationLoading.set(false);
+      },
+    });
+  }
+
+  unpublishBusiness(): void {
+    if (this.businessId === null) {
+      return;
+    }
+
+    this.publicationLoading.set(true);
+    this.publicationError.set(null);
+
+    this.businessService.updatePublication(this.businessId, false).subscribe({
+      next: (business) => {
+        if (this.businessId === null) {
+          return;
+        }
+
+        this.business.set(business);
+        this.publicationLoading.set(false);
+        this.copySuccess.set(false);
+        this.updateQrCode();
+        this.showUnpublishDialog.set(false);
+      },
+      error: (err: unknown) => {
+        this.publicationError.set(this.getPublicationErrorMessage(err));
+        this.publicationLoading.set(false);
+        this.showUnpublishDialog.set(false);
+      },
+    });
+  }
+
+  openUnpublishDialog(): void {
+    this.publicationError.set(null);
+    this.showUnpublishDialog.set(true);
+  }
+
+  closeUnpublishDialog(): void {
+    if (!this.publicationLoading()) {
+      this.showUnpublishDialog.set(false);
+    }
   }
 
   copyPublicLink(): void {
@@ -145,6 +254,23 @@ export class BusinessDetailComponent implements OnInit {
     link.click();
   }
 
+  private getShareMessage(): string | null {
+    const business = this.business();
+    if (!business) {
+      return null;
+    }
+
+    if (business.active !== true) {
+      return 'El negocio no está activo.';
+    }
+
+    if (business.published !== true) {
+      return 'Publicá tu negocio para habilitar el enlace público y el código QR.';
+    }
+
+    return null;
+  }
+
   private updateQrCode(): void {
     const url = this.publicBusinessUrl();
     if (!url || !this.canShareBusiness()) {
@@ -158,6 +284,43 @@ export class BusinessDetailComponent implements OnInit {
         console.error('Error generando QR:', err);
         this.qrDataUrl.set('');
       });
+  }
+
+  private getPublicationErrorMessage(err: unknown): string {
+    const message = this.extractErrorMessage(err);
+    return message || 'No pudimos actualizar la publicación.';
+  }
+
+  private extractErrorMessage(err: unknown): string {
+    if (!err || typeof err !== 'object') {
+      return '';
+    }
+
+    const candidate = err as { error?: unknown; message?: unknown };
+    const backendError = candidate.error;
+
+    if (typeof backendError === 'string' && backendError.trim()) {
+      return backendError;
+    }
+
+    if (backendError && typeof backendError === 'object') {
+      const backendMessage = backendError as { message?: unknown; error?: unknown; detail?: unknown };
+      if (typeof backendMessage.message === 'string' && backendMessage.message.trim()) {
+        return backendMessage.message;
+      }
+      if (typeof backendMessage.detail === 'string' && backendMessage.detail.trim()) {
+        return backendMessage.detail;
+      }
+      if (typeof backendMessage.error === 'string' && backendMessage.error.trim()) {
+        return backendMessage.error;
+      }
+    }
+
+    if (typeof candidate.message === 'string' && candidate.message.trim()) {
+      return candidate.message;
+    }
+
+    return '';
   }
 
   private getQrFilename(): string {

@@ -104,7 +104,7 @@
       @if (canShareBusiness()) {
         <div class="share-body">
           <div class="share-link-group">
-            <p class="share-link-label">URL pública</p>
+            <p class="share-link-label">Tu página pública</p>
             <a class="share-link" [href]="publicBusinessUrl()" target="_blank" rel="noopener noreferrer">
               {{ publicBusinessUrl() }}
             </a>
@@ -139,11 +139,57 @@
             </button>
           </div>
         </div>
+      } @else if (business()!.active !== true) {
+        <p class="share-disabled-message">
+          El negocio no está activo.
+        </p>
       } @else if (business()!.published !== true) {
         <p class="share-disabled-message">
           Publicá tu negocio para habilitar el enlace público y el código QR.
         </p>
       }
+
+      @if (publicationError()) {
+        <p class="share-disabled-message publication-error" role="alert">
+          {{ publicationError() }}
+        </p>
+      }
+
+      <div class="publication-action">
+        @if (business()!.published) {
+          <p class="publication-help">
+            Al despublicar, el enlace público y el QR dejarán de mostrar el negocio, pero no se eliminará ningún contenido.
+          </p>
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="openUnpublishDialog()"
+            [disabled]="publicationLoading()"
+          >
+            @if (publicationLoading()) {
+              Despublicando...
+            } @else {
+              Despublicar negocio
+            }
+          </button>
+        } @else {
+          <p class="publication-help">
+            Al publicar, tu negocio será visible desde su enlace público y código QR.
+          </p>
+          <button
+            type="button"
+            class="primary-button"
+            (click)="publishBusiness()"
+            [disabled]="publicationLoading()"
+          >
+            @if (publicationLoading()) {
+              Publicando...
+            } @else {
+              Publicar negocio
+            }
+          </button>
+        }
+      </div>
     </section>
 
     <section class="catalogs-section">
@@ -219,3 +265,14 @@
   }
 
 </section>
+
+@if (showUnpublishDialog()) {
+  <app-confirm-dialog
+    title="Despublicar negocio"
+    message="Tu página pública dejará de estar disponible. Tus catálogos y productos no se eliminarán."
+    confirmText="Despublicar"
+    [loading]="publicationLoading()"
+    (confirm)="unpublishBusiness()"
+    (cancel)="closeUnpublishDialog()"
+  />
+}

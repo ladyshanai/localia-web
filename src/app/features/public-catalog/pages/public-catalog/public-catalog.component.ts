@@ -16,8 +16,8 @@ export class PublicCatalogComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly publicCatalogService = inject(PublicCatalogService);
 
-  readonly businessSlug = this.route.snapshot.paramMap.get('businessSlug') ?? '';
-  readonly catalogId = Number(this.route.snapshot.paramMap.get('catalogId'));
+  businessSlug = '';
+  catalogId = 0;
 
   readonly catalogData = signal<PublicCatalogResponse | null>(null);
   readonly loading = signal(true);
@@ -38,11 +38,37 @@ export class PublicCatalogComponent implements OnInit {
   readonly businessName = computed(() => this.catalogData()?.business.name ?? '');
 
   ngOnInit(): void {
-    if (!this.businessSlug || Number.isNaN(this.catalogId) || this.catalogId <= 0) {
+    this.route.paramMap.subscribe((params) => {
+      const businessSlug = params.get('businessSlug')?.trim() ?? '';
+      const catalogId = Number(params.get('catalogId'));
+
+      if (!businessSlug || !Number.isInteger(catalogId) || catalogId <= 0) {
+        this.businessSlug = '';
+        this.catalogId = 0;
+        this.catalogData.set(null);
+        this.error.set('No pudimos identificar el catálogo.');
+        this.loading.set(false);
+        return;
+      }
+
+      this.businessSlug = businessSlug;
+      this.catalogId = catalogId;
+      this.catalogData.set(null);
+      this.error.set(null);
+      this.loadCatalog();
+    });
+  }
+
+  loadCatalog(): void {
+    if (!this.businessSlug || !Number.isInteger(this.catalogId) || this.catalogId <= 0) {
       this.error.set('No pudimos identificar el catálogo.');
       this.loading.set(false);
       return;
     }
+
+    this.loading.set(true);
+    this.error.set(null);
+    this.catalogData.set(null);
 
     this.publicCatalogService.getPublicCatalog(this.businessSlug, this.catalogId).subscribe({
       next: (data) => {

@@ -22,8 +22,20 @@ export class CatalogListComponent implements OnInit {
   readonly hasCatalogs = computed(() => this.catalogs().length > 0);
 
   ngOnInit(): void {
-    this.businessId = Number(this.activatedRoute.snapshot.paramMap.get('businessId'));
-    this.loadCatalogs();
+    this.activatedRoute.paramMap.subscribe((params) => {
+      const businessId = Number(params.get('businessId'));
+
+      if (!Number.isInteger(businessId) || businessId <= 0) {
+        this.businessId = 0;
+        this.catalogs.set([]);
+        this.error.set(true);
+        this.loading.set(false);
+        return;
+      }
+
+      this.businessId = businessId;
+      this.loadCatalogs();
+    });
   }
 
   loadCatalogs(): void {

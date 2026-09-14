@@ -1,7 +1,9 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BusinessService } from '../business/services/business.service';
+
 import { Business } from '../business/models/business';
+import { BusinessService } from '../business/services/business.service';
+import { BusinessContextService } from '../../core/services/business-context.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -10,7 +12,10 @@ import { Business } from '../business/models/business';
 })
 export class DashboardComponent implements OnInit {
   private readonly businessService = inject(BusinessService);
+  private readonly businessContextService = inject(BusinessContextService);
   private readonly router = inject(Router);
+
+  protected readonly selectedBusinessId = this.businessContextService.selectedBusinessId;
 
   businesses = signal<Business[]>([]);
   loadingBusinesses = signal(true);
@@ -27,13 +32,8 @@ export class DashboardComponent implements OnInit {
 
     this.businessService.getBusinesses().subscribe({
       next: (businesses) => {
-        console.log('Businesses recibidos:', businesses);
-
         this.businesses.set(businesses ?? []);
         this.loadingBusinesses.set(false);
-
-        console.log('loadingBusinesses:', this.loadingBusinesses());
-        console.log('hasBusiness:', this.hasBusiness());
       },
 
       error: (error) => {
@@ -74,5 +74,14 @@ export class DashboardComponent implements OnInit {
     const business = this.businesses()[0];
 
     this.router.navigate(['/business', business.id, 'catalogs', 'create']);
+  }
+
+  goToShareBusiness(): void {
+    const businessId = this.selectedBusinessId();
+    if (businessId === null) {
+      return;
+    }
+
+    this.router.navigate(['/business', businessId]);
   }
 }

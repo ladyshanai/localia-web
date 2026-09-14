@@ -12,6 +12,29 @@
     </div>
 
     <nav class="navigation">
+      <div class="business-context-box">
+        <span class="business-context-label">NEGOCIO ACTUAL</span>
+
+        @if (businessesLoading()) {
+          <div class="business-context-empty">Cargando negocios...</div>
+        } @else if (businesses().length === 0) {
+          <div class="business-context-empty">No tenés negocios todavía</div>
+        } @else {
+          <label class="business-select-wrapper">
+            <select
+              class="business-select"
+              [value]="selectedBusinessId() ?? ''"
+              (change)="onBusinessChange($event)"
+            >
+              <option value="" disabled>Seleccioná un negocio</option>
+              @for (business of businesses(); track business.id) {
+                <option [value]="business.id">{{ business.name }}</option>
+              }
+            </select>
+          </label>
+        }
+      </div>
+
       <a
         class="nav-item"
         routerLink="/dashboard"
@@ -25,30 +48,44 @@
       <button
         type="button"
         class="nav-item"
-        [class.active]="isSection('business') && !isSection('catalogs')"
+        [class.active]="isBusinessSection()"
+        [disabled]="selectedBusinessId() === null || businesses().length === 0"
         (click)="goToBusiness()"
       >
         <span class="nav-icon">⌂</span>
         Mi negocio
       </button>
 
+      <a
+        class="nav-item"
+        routerLink="/business/create"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="nav-icon">＋</span>
+        Crear negocio
+      </a>
+
       <button
         type="button"
         class="nav-item"
         [class.active]="isCatalogsSection()"
+        [disabled]="selectedBusinessId() === null || businesses().length === 0"
         (click)="goToCatalogs()"
       >
         <span class="nav-icon">☷</span>
         Catálogos
       </button>
 
-      <a
-        class="nav-item"
-        routerLink="/dashboard"
+      <button
+        type="button"
+        class="nav-item is-disabled"
+        disabled
+        aria-disabled="true"
       >
         <span class="nav-icon">⚙</span>
         Configuración
-      </a>
+      </button>
     </nav>
 
     <div class="sidebar-footer">
