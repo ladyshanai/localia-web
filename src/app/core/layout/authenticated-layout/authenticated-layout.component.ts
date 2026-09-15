@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -23,6 +23,7 @@ export class AuthenticatedLayoutComponent implements OnInit {
   protected readonly selectedBusinessId = this.businessContextService.selectedBusinessId;
   protected readonly businesses = signal<Business[]>([]);
   protected readonly businessesLoading = signal(false);
+  protected readonly businessDropdownOpen = signal(false);
 
   ngOnInit(): void {
     this.loadBusinesses();
@@ -35,6 +36,38 @@ export class AuthenticatedLayoutComponent implements OnInit {
       .subscribe(() => {
         this.syncBusinessContextFromUrl();
       });
+  }
+
+  protected toggleBusinessDropdown(): void {
+    this.businessDropdownOpen.update((open) => !open);
+  }
+
+  protected closeBusinessDropdown(): void {
+    this.businessDropdownOpen.set(false);
+  }
+
+  protected getSelectedBusinessName(): string {
+    const id = this.selectedBusinessId();
+    if (id === null) return 'Seleccioná un negocio';
+    const business = this.businesses().find((b) => b.id === id);
+    return business?.name ?? 'Seleccioná un negocio';
+  }
+
+  protected selectBusiness(businessId: number): void {
+    this.businessContextService.setBusinessId(businessId);
+    this.router.navigate(['/business', businessId]);
+    this.closeBusinessDropdown();
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (
+      this.businessDropdownOpen() &&
+      !target.closest('.business-selector')
+    ) {
+      this.closeBusinessDropdown();
+    }
   }
 
   protected onBusinessChange(event: Event): void {

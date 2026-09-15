@@ -1,0 +1,237 @@
+<section
+  class="hero-carousel"
+  aria-label="Novedades de Localia"
+  (mouseenter)="pauseAutoplay()"
+  (mouseleave)="resumeAutoplay()"
+>
+  <div class="carousel-window">
+    <div class="carousel-track" [style.transform]="getSlideTransform()">
+      <article class="carousel-slide slide-one">
+        <div class="slide-copy">
+          <span class="eyebrow">TU NEGOCIO, SIEMPRE ACTUALIZADO</span>
+          <h2>Creá tu catálogo y compartilo en minutos</h2>
+          <p>
+            Mostrá tus productos o servicios, compartí tu enlace o QR y llegá a más clientes.
+          </p>
+          <button type="button" class="primary-button" (click)="goToCreateBusiness()">
+            <span>Crear mi negocio</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="slide-visual slide-visual--hero" aria-hidden="true">
+          <div class="hero-shape hero-shape--one"></div>
+          <div class="hero-shape hero-shape--two"></div>
+
+          <div class="phone-mockup">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-app">
+                <div class="phone-app-header">
+                  <span class="phone-app-title">Café Rincón</span>
+                  <span class="phone-app-subtitle">Productos</span>
+                </div>
+
+                <div class="mini-product-list">
+                  <article class="mini-product-card">
+                    <div class="mini-product-thumb-wrap">
+                      <img
+                        class="mini-product-thumb"
+                        src="/images/dashboard/cappuccino.webp"
+                        alt=""
+                        (error)="onProductImageError($event, 'cappuccino')"
+                        loading="eager"
+                      />
+                      <span class="mini-product-fallback mini-product-fallback--coffee" aria-hidden="true">☕</span>
+                    </div>
+                    <div class="mini-product-copy">
+                      <span class="mini-product-name">Cappuccino</span>
+                      <span class="mini-product-price">$ 3.500</span>
+                    </div>
+                  </article>
+                  <article class="mini-product-card">
+                    <div class="mini-product-thumb-wrap">
+                      <img
+                        class="mini-product-thumb mini-product-thumb--cream"
+                        src="/images/dashboard/medialunas.webp"
+                        alt=""
+                        (error)="onProductImageError($event, 'medialunas')"
+                        loading="eager"
+                      />
+                      <span class="mini-product-fallback mini-product-fallback--medialunas" aria-hidden="true">🥐</span>
+                    </div>
+                    <div class="mini-product-copy">
+                      <span class="mini-product-name">Medialunas</span>
+                      <span class="mini-product-price">$ 2.200</span>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-note">
+            <span class="qr-note-title">Tu catálogo<br>siempre a mano</span>
+            @if (heroQrDataUrl()) {
+              <img
+                class="qr-note-image"
+                [src]="heroQrDataUrl()"
+                alt="Código QR para Localia"
+                width="128"
+                height="128"
+              />
+            } @else {
+              <div class="qr-note-placeholder" aria-hidden="true"></div>
+            }
+            <span class="qr-note-url">localia.app/cafe-rincon</span>
+          </div>
+
+          <div class="hero-share-copy">
+            <span>Compartilo<br>por WhatsApp,<br>en redes o donde<br>quieras</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="carousel-slide slide-two">
+        <div class="slide-copy">
+          <span class="eyebrow">ORGANIZÁ</span>
+          <h2>Todo tu negocio en un solo lugar</h2>
+          <p>
+            Creá catálogos, categorías y productos para mantener tu información siempre actualizada.
+          </p>
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="selectedBusinessId() === null"
+            (click)="goToCatalogManagement()"
+          >
+            Administrar catálogos
+          </button>
+        </div>
+
+        <div class="slide-visual slide-visual--catalog" aria-hidden="true">
+          <div class="catalog-scene">
+            <div class="catalog-structure">
+              <div class="catalog-float catalog-float--catalog">CATÁLOGO</div>
+              <div class="catalog-flow-arrow">↓</div>
+              <div class="catalog-float catalog-float--categories">CATEGORÍAS</div>
+              <div class="catalog-flow-arrow">↓</div>
+              <div class="catalog-float catalog-float--products">PRODUCTOS</div>
+            </div>
+
+            <div class="catalog-panel">
+              <div class="catalog-panel-header">Mi catálogo</div>
+              <div class="catalog-panel-body">
+                <div class="catalog-group">
+                  <div class="catalog-group-label">
+                    <span class="catalog-bullet catalog-bullet--coffee"></span>
+                    Cafetería
+                  </div>
+                  <div class="catalog-item">
+                    <span class="catalog-item-name">Cappuccino</span>
+                    <span class="catalog-item-price">$3.500</span>
+                  </div>
+                  <div class="catalog-item">
+                    <span class="catalog-item-name">Medialunas</span>
+                    <span class="catalog-item-price">$2.200</span>
+                  </div>
+                </div>
+
+                <div class="catalog-group">
+                  <div class="catalog-group-label">
+                    <span class="catalog-bullet catalog-bullet--cake"></span>
+                    Pastelería
+                  </div>
+                  <div class="catalog-item">
+                    <span class="catalog-item-name">Cheesecake</span>
+                    <span class="catalog-item-price">$4.500</span>
+                  </div>
+                  <div class="catalog-item">
+                    <span class="catalog-item-name">Torta de limón</span>
+                    <span class="catalog-item-price">$3.800</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="carousel-slide slide-three">
+        <div class="slide-copy">
+          <span class="eyebrow">COMPARTÍ</span>
+          <h2>Compartilo donde quieras</h2>
+          <p>
+            Usá tu enlace público o código QR para que tus clientes accedan desde cualquier dispositivo.
+          </p>
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="selectedBusinessId() === null"
+            (click)="goToShareBusiness()"
+          >
+            Compartir negocio
+          </button>
+        </div>
+
+        <div class="slide-visual slide-visual--share" aria-hidden="true">
+          <div class="share-demo">
+            <div class="share-device">
+              <div class="share-device-notch"></div>
+              <div class="share-device-screen">
+                <div class="share-device-header">
+                  <span class="share-device-brand">Café Rincón</span>
+                  <span class="share-device-subtitle">Cafetería</span>
+                </div>
+
+                <div class="share-device-body">
+                  <div class="share-product-row">
+                    <span class="share-product-name">Cappuccino</span>
+                    <span class="share-product-price">$3.500</span>
+                  </div>
+                  <div class="share-product-row">
+                    <span class="share-product-name">Medialunas</span>
+                    <span class="share-product-price">$2.200</span>
+                  </div>
+                  <div class="share-product-row muted">
+                    <span class="share-product-name">Tortas</span>
+                    <span class="share-product-price">$4.500</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="share-qr-card">
+              <span class="share-card-title">Tu catálogo<br>siempre a mano</span>
+
+              @if (shareQrDataUrl()) {
+                <img
+                  class="share-qr-image"
+                  [src]="shareQrDataUrl()"
+                  alt="Código QR de Localia"
+                  width="150"
+                  height="150"
+                />
+              }
+
+              <span class="share-url">localia.app/cafe-rincon</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="carousel-indicators" aria-label="Indicadores del carousel">
+    @for (item of [0, 1, 2]; track item) {
+      <button
+        type="button"
+        class="indicator"
+        [class.active]="currentSlide() === item"
+        [attr.aria-label]="'Ir al slide ' + (item + 1)"
+        [attr.aria-current]="currentSlide() === item ? 'true' : null"
+        (click)="goToSlide(item)"
+      ></button>
+    }
+  </div>
+</section>

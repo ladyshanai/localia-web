@@ -1,241 +1,5 @@
 <section class="content dashboard-shell">
-  <section
-    class="hero-carousel"
-    aria-label="Novedades de Localia"
-    (mouseenter)="pauseAutoplay()"
-    (mouseleave)="resumeAutoplay()"
-  >
-    <div class="carousel-window">
-      <div class="carousel-track" [style.transform]="getSlideTransform()">
-        <article class="carousel-slide slide-one">
-          <div class="slide-copy">
-            <span class="eyebrow">TU NEGOCIO, SIEMPRE ACTUALIZADO</span>
-            <h2>Creá tu catálogo y compartilo en minutos</h2>
-            <p>
-              Mostrá tus productos o servicios, compartí tu enlace o QR y llegá a más clientes.
-            </p>
-            <button type="button" class="primary-button" (click)="goToCreateBusiness()">
-              <span>Crear mi negocio</span>
-              <span class="button-arrow" aria-hidden="true">→</span>
-            </button>
-          </div>
-
-          <div class="slide-visual slide-visual--hero" aria-hidden="true">
-            <div class="hero-shape hero-shape--one"></div>
-            <div class="hero-shape hero-shape--two"></div>
-
-            <div class="phone-mockup">
-              <div class="phone-notch"></div>
-              <div class="phone-screen">
-                <div class="phone-app">
-                  <div class="phone-app-header">
-                    <span class="phone-app-title">Café Rincón</span>
-                    <span class="phone-app-subtitle">Productos</span>
-                  </div>
-
-                  <div class="mini-product-list">
-                    <article class="mini-product-card">
-                      <div class="mini-product-thumb-wrap">
-                        <img
-                          class="mini-product-thumb"
-                          src="/images/dashboard/cappuccino.webp"
-                          alt=""
-                          (error)="onProductImageError($event, 'cappuccino')"
-                          loading="eager"
-                        />
-                        <span class="mini-product-fallback mini-product-fallback--coffee" aria-hidden="true">☕</span>
-                      </div>
-                      <div class="mini-product-copy">
-                        <span class="mini-product-name">Cappuccino</span>
-                        <span class="mini-product-price">$ 3.500</span>
-                      </div>
-                    </article>
-                    <article class="mini-product-card">
-                      <div class="mini-product-thumb-wrap">
-                        <img
-                          class="mini-product-thumb mini-product-thumb--cream"
-                          src="/images/dashboard/medialunas.webp"
-                          alt=""
-                          (error)="onProductImageError($event, 'medialunas')"
-                          loading="eager"
-                        />
-                        <span class="mini-product-fallback mini-product-fallback--medialunas" aria-hidden="true">🥐</span>
-                      </div>
-                      <div class="mini-product-copy">
-                        <span class="mini-product-name">Medialunas</span>
-                        <span class="mini-product-price">$ 2.200</span>
-                      </div>
-                    </article>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="qr-note">
-              <span class="qr-note-title">Tu catálogo<br>siempre a mano</span>
-              @if (heroQrDataUrl()) {
-                <img
-                  class="qr-note-image"
-                  [src]="heroQrDataUrl()"
-                  alt="Código QR para Localia"
-                  width="128"
-                  height="128"
-                />
-              } @else {
-                <div class="qr-note-placeholder" aria-hidden="true"></div>
-              }
-              <span class="qr-note-url">localia.app/cafe-rincon</span>
-            </div>
-
-            <div class="hero-share-copy">
-              <span>Compartilo<br>por WhatsApp,<br>en redes o donde<br>quieras</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="carousel-slide slide-two">
-          <div class="slide-copy">
-            <span class="eyebrow">ORGANIZÁ</span>
-            <h2>Todo tu negocio en un solo lugar</h2>
-            <p>
-              Creá catálogos, categorías y productos para mantener tu información siempre actualizada.
-            </p>
-            <button
-              type="button"
-              class="primary-button"
-              [disabled]="selectedBusinessId() === null"
-              (click)="goToCatalogManagement()"
-            >
-              Administrar catálogos
-            </button>
-          </div>
-
-          <div class="slide-visual slide-visual--catalog" aria-hidden="true">
-            <div class="catalog-scene">
-              <div class="catalog-structure">
-                <div class="catalog-float catalog-float--catalog">CATÁLOGO</div>
-                <div class="catalog-flow-arrow">↓</div>
-                <div class="catalog-float catalog-float--categories">CATEGORÍAS</div>
-                <div class="catalog-flow-arrow">↓</div>
-                <div class="catalog-float catalog-float--products">PRODUCTOS</div>
-              </div>
-
-              <div class="catalog-panel">
-                <div class="catalog-panel-header">Mi catálogo</div>
-                <div class="catalog-panel-body">
-                  <div class="catalog-group">
-                    <div class="catalog-group-label">
-                      <span class="catalog-bullet catalog-bullet--coffee"></span>
-                      Cafetería
-                    </div>
-                    <div class="catalog-item">
-                      <span class="catalog-item-name">Cappuccino</span>
-                      <span class="catalog-item-price">$3.500</span>
-                    </div>
-                    <div class="catalog-item">
-                      <span class="catalog-item-name">Medialunas</span>
-                      <span class="catalog-item-price">$2.200</span>
-                    </div>
-                  </div>
-
-                  <div class="catalog-group">
-                    <div class="catalog-group-label">
-                      <span class="catalog-bullet catalog-bullet--cake"></span>
-                      Pastelería
-                    </div>
-                    <div class="catalog-item">
-                      <span class="catalog-item-name">Cheesecake</span>
-                      <span class="catalog-item-price">$4.500</span>
-                    </div>
-                    <div class="catalog-item">
-                      <span class="catalog-item-name">Torta de limón</span>
-                      <span class="catalog-item-price">$3.800</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="carousel-slide slide-three">
-          <div class="slide-copy">
-            <span class="eyebrow">COMPARTÍ</span>
-            <h2>Compartilo donde quieras</h2>
-            <p>
-              Usá tu enlace público o código QR para que tus clientes accedan desde cualquier dispositivo.
-            </p>
-            <button
-              type="button"
-              class="primary-button"
-              [disabled]="selectedBusinessId() === null"
-              (click)="goToShareBusiness()"
-            >
-              Compartir negocio
-            </button>
-          </div>
-
-          <div class="slide-visual slide-visual--share" aria-hidden="true">
-            <div class="share-demo">
-              <div class="share-device">
-                <div class="share-device-notch"></div>
-                <div class="share-device-screen">
-                  <div class="share-device-header">
-                    <span class="share-device-brand">Café Rincón</span>
-                    <span class="share-device-subtitle">Cafetería</span>
-                  </div>
-
-                  <div class="share-device-body">
-                    <div class="share-product-row">
-                      <span class="share-product-name">Cappuccino</span>
-                      <span class="share-product-price">$3.500</span>
-                    </div>
-                    <div class="share-product-row">
-                      <span class="share-product-name">Medialunas</span>
-                      <span class="share-product-price">$2.200</span>
-                    </div>
-                    <div class="share-product-row muted">
-                      <span class="share-product-name">Tortas</span>
-                      <span class="share-product-price">$4.500</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="share-qr-card">
-                <span class="share-card-title">Tu catálogo<br>siempre a mano</span>
-
-                @if (shareQrDataUrl()) {
-                  <img
-                    class="share-qr-image"
-                    [src]="shareQrDataUrl()"
-                    alt="Código QR de Localia"
-                    width="150"
-                    height="150"
-                  />
-                }
-
-                <span class="share-url">localia.app/cafe-rincon</span>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-
-    <div class="carousel-indicators" aria-label="Indicadores del carousel">
-      @for (item of [0, 1, 2]; track item) {
-        <button
-          type="button"
-          class="indicator"
-          [class.active]="currentSlide() === item"
-          [attr.aria-label]="'Ir al slide ' + (item + 1)"
-          [attr.aria-current]="currentSlide() === item ? 'true' : null"
-          (click)="goToSlide(item)"
-        ></button>
-      }
-    </div>
-  </section>
+  <app-dashboard-hero />
 
   <section class="simple-steps">
     <div class="section-heading">
@@ -245,15 +9,16 @@
 
     <div class="steps-grid">
       <article class="step-card step-card--olive">
-        <div class="step-meta">
-          <div class="step-number">1</div>
-          <div class="step-icon" aria-hidden="true">
-            <svg class="step-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M3.5 9.5L12 4L20.5 9.5V17.5C20.5 18.0523 20.0523 18.5 19.5 18.5H4.5C3.94772 18.5 3.5 18.0523 3.5 17.5V9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M9 18.5V12H15V18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M8 9.5H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-          </div>
+        <div class="step-number">1</div>
+        <div class="step-icon" aria-hidden="true">
+          <svg class="step-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 13.5L7.4 8.5H24.6L27 13.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6.5 13.5H25.5V24.5C25.5 25.0523 25.0523 25.5 24.5 25.5H7.5C6.94772 25.5 6.5 25.0523 6.5 24.5V13.5Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 25.5V18H20V25.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 13.5V16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M16 13.5V16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M22 13.5V16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="step-content">
           <h3>Creá tu negocio</h3>
@@ -262,16 +27,14 @@
       </article>
 
       <article class="step-card step-card--lime">
-        <div class="step-meta">
-          <div class="step-number">2</div>
-          <div class="step-icon" aria-hidden="true">
-            <svg class="step-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M8.5 7.5V6.5C8.5 5.67 9.17 5 10 5H14C14.83 5 15.5 5.67 15.5 6.5V7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M6 7.5H18L17 18.5C16.92 19.33 16.2 20 15.35 20H8.65C7.8 20 7.08 19.33 7 18.5L6 7.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M9.5 10.5H14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M12 10.5V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-          </div>
+        <div class="step-number">2</div>
+        <div class="step-icon" aria-hidden="true">
+          <svg class="step-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 6.5L24 10.5L16 14.5L8 10.5L16 6.5Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 10.5V20.5L16 25.5L24 20.5V10.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 14.5V25.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 10.5L16 14.5L8 10.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
         <div class="step-content">
           <h3>Cargá tus productos o servicios</h3>
@@ -280,18 +43,15 @@
       </article>
 
       <article class="step-card step-card--cream">
-        <div class="step-meta">
-          <div class="step-number">3</div>
-          <div class="step-icon" aria-hidden="true">
-            <svg class="step-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M15 7H18.5C19.33 7 20 7.67 20 8.5V12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M15 17H18.5C19.33 17 20 16.33 20 15.5V12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M14 12H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M9 7.5L15.5 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M9 16.5L15.5 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M4 12L12 4L15.5 7.5L9 12L15.5 16.5L12 20L4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
+        <div class="step-number">3</div>
+        <div class="step-icon" aria-hidden="true">
+          <svg class="step-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 16L20.5 11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 16L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="16" r="2.75" fill="currentColor"/>
+            <circle cx="22.5" cy="10.5" r="2.75" fill="currentColor"/>
+            <circle cx="22.5" cy="21.5" r="2.75" fill="currentColor"/>
+          </svg>
         </div>
         <div class="step-content">
           <h3>Compartí tu catálogo</h3>
@@ -334,77 +94,63 @@
       </div>
     } @else {
       <div class="business-list">
-        @for (business of businesses(); track business.id) {
+        @for (card of businessCards(); track card.business.id) {
           <article class="business-card">
             <div class="business-card-header">
               <div class="business-logo">
-                {{ business.name.charAt(0).toUpperCase() }}
+                {{ getBusinessInitials(card.business.name) }}
               </div>
-              <div>
-                <h3>{{ business.name }}</h3>
-                @if (business.published) {
-                  <span class="status published">Publicado</span>
-                } @else {
-                  <span class="status draft">Borrador</span>
+              <div class="business-card-body">
+                <div class="business-card-heading">
+                  <h3>{{ card.business.name }}</h3>
+                  <span
+                    class="status"
+                    [class.published]="card.business.published"
+                    [class.draft]="!card.business.published && card.business.active !== false"
+                    [class.inactive]="card.business.active === false"
+                  >
+                    {{ getBusinessStatusLabel(card.business) }}
+                  </span>
+                </div>
+
+                @if (card.business.description) {
+                  <p class="business-description">{{ card.business.description }}</p>
+                }
+
+                @if (card.catalogCount !== null) {
+                  <p class="business-summary">
+                    {{ card.catalogCount }} {{ card.catalogCount === 1 ? 'catálogo' : 'catálogos' }}
+                  </p>
                 }
               </div>
             </div>
 
-            @if (business.description) {
-              <p>{{ business.description }}</p>
-            }
+            <div class="business-actions">
+              <button
+                type="button"
+                class="primary-button business-manage-action"
+                (click)="goToBusinessDetail(card.business.id)"
+              >
+                Administrar negocio <span aria-hidden="true">→</span>
+              </button>
 
-            <button type="button" class="secondary-button" (click)="goToBusinessDetail(business.id)">
-              Administrar negocio
-            </button>
+              @if (canViewPublicBusiness(card.business)) {
+                <span
+                  class="business-public-wrapper"
+                >
+                  <button
+                    type="button"
+                    class="secondary-button business-public-action"
+                    (click)="openPublicBusiness(card.business)"
+                  >
+                    Ver público ↗
+                  </button>
+                </span>
+              }
+            </div>
           </article>
         }
       </div>
     }
-  </section>
-
-  <section class="quick-actions">
-    <div class="section-header">
-      <div>
-        <span class="section-label">ACCESOS RÁPIDOS</span>
-        <h2>¿Qué querés hacer?</h2>
-      </div>
-    </div>
-
-    <div class="quick-actions-grid">
-      <button type="button" class="quick-card" (click)="goToCreateCatalog()">
-        <div class="quick-icon">+</div>
-        <h3>Crear catálogo</h3>
-        <p>Organizá productos, servicios y precios.</p>
-      </button>
-
-      <button type="button" class="quick-card" (click)="goToEditBusiness()">
-        <div class="quick-icon">✎</div>
-        <h3>Editar negocio</h3>
-        <p>Modificá los datos públicos de tu negocio.</p>
-      </button>
-
-      <article class="quick-card share-card">
-        <div class="quick-icon">↗</div>
-        <h3>Compartir negocio</h3>
-
-        @if (selectedBusinessId() === null) {
-          <p class="share-disabled-copy">
-            Seleccioná un negocio para acceder a sus opciones de publicación y compartir.
-          </p>
-        } @else {
-          <p>Compartí el enlace público y el código QR de tu negocio.</p>
-        }
-
-        <button
-          type="button"
-          class="secondary-button share-action"
-          [disabled]="selectedBusinessId() === null"
-          (click)="goToShareBusiness()"
-        >
-          Ir a compartir
-        </button>
-      </article>
-    </div>
   </section>
 </section>

@@ -20,18 +20,53 @@
         } @else if (businesses().length === 0) {
           <div class="business-context-empty">No tenés negocios todavía</div>
         } @else {
-          <label class="business-select-wrapper">
-            <select
-              class="business-select"
-              [value]="selectedBusinessId() ?? ''"
-              (change)="onBusinessChange($event)"
+          <div class="business-selector" (keydown.escape)="closeBusinessDropdown()">
+            <button
+              type="button"
+              class="business-selector-trigger"
+              [attr.aria-expanded]="businessDropdownOpen()"
+              aria-haspopup="listbox"
+              (click)="toggleBusinessDropdown()"
             >
-              <option value="" disabled>Seleccioná un negocio</option>
-              @for (business of businesses(); track business.id) {
-                <option [value]="business.id">{{ business.name }}</option>
-              }
-            </select>
-          </label>
+              <span class="business-selector-text">
+                @if (selectedBusinessId() !== null) {
+                  {{ getSelectedBusinessName() }}
+                } @else {
+                  Seleccioná un negocio
+                }
+              </span>
+              <svg
+                class="business-selector-chevron"
+                [class.open]="businessDropdownOpen()"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+
+            @if (businessDropdownOpen()) {
+              <div class="business-dropdown" role="listbox" (click)="$event.stopPropagation()">
+                @for (business of businesses(); track business.id) {
+                  <button
+                    type="button"
+                    class="business-dropdown-option"
+                    [class.selected]="business.id === selectedBusinessId()"
+                    [attr.aria-selected]="business.id === selectedBusinessId()"
+                    role="option"
+                    (click)="selectBusiness(business.id)"
+                  >
+                    @if (business.id === selectedBusinessId()) {
+                      <svg class="business-option-check" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 12l4 4 8-8" />
+                      </svg>
+                    }
+                    {{ business.name }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
         }
       </div>
 
@@ -59,9 +94,10 @@
       >
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
-            <path d="M5 11h14" />
-            <path d="M12 4v14" />
-            <path d="M7 20h10" />
+            <path d="M3 10h18" />
+            <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+            <path d="M6 10v9h12v-9" />
+            <path d="M9 14h6" />
           </svg>
         </span>
         Mi negocio
@@ -91,10 +127,12 @@
       >
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
-            <rect x="5" y="5" width="5" height="5" rx="1" />
-            <rect x="14" y="5" width="5" height="5" rx="1" />
-            <rect x="5" y="14" width="5" height="5" rx="1" />
-            <rect x="14" y="14" width="5" height="5" rx="1" />
+            <path d="M8 6h12" />
+            <path d="M8 12h12" />
+            <path d="M8 18h12" />
+            <circle cx="4.5" cy="6" r="0.8" />
+            <circle cx="4.5" cy="12" r="0.8" />
+            <circle cx="4.5" cy="18" r="0.8" />
           </svg>
         </span>
         Catálogos
@@ -108,12 +146,8 @@
       >
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
-            <path d="M10 4.5h4" />
-            <path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Z" />
-            <path d="M4.8 12h2.1" />
-            <path d="M17.1 12h2.1" />
-            <path d="M12 4.8v2.1" />
-            <path d="M12 17.1v2.1" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1 1 0 0 0 .2 1.1l.1.1a1 1 0 0 1 0 1.4l-1.1 1.1a1 1 0 0 1-1.4 0l-.1-.1a1 1 0 0 0-1.1-.2 1 1 0 0 0-.6.9v.2a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V20a1 1 0 0 0-.6-.9 1 1 0 0 0-1.1.2l-.1.1a1 1 0 0 1-1.4 0l-1.1-1.1a1 1 0 0 1 0-1.4l.1-.1a1 1 0 0 0 .2-1.1 1 1 0 0 0-.9-.6H4.9a1 1 0 0 1-1-1v-1.6a1 1 0 0 1 1-1H5a1 1 0 0 0 .9-.6 1 1 0 0 0-.2-1.1l-.1-.1a1 1 0 0 1 0-1.4L6.7 5a1 1 0 0 1 1.4 0l.1.1a1 1 0 0 0 1.1.2 1 1 0 0 0 .6-.9V4.2a1 1 0 0 1 1-1h1.6a1 1 0 0 1 1 1v.2a1 1 0 0 0 .6.9 1 1 0 0 0 1.1-.2l.1-.1a1 1 0 0 1 1.4 0l1.1 1.1a1 1 0 0 1 0 1.4l-.1.1a1 1 0 0 0-.2 1.1 1 1 0 0 0 .9.6h.2a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-.2a1 1 0 0 0-.9.6Z" />
           </svg>
         </span>
         Configuración
