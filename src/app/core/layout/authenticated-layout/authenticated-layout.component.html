@@ -41,7 +41,12 @@
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
       >
-        <span class="nav-icon">⌂</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 11.5L12 5l8 6.5" />
+            <path d="M6.5 10.8V19h11V10.8" />
+          </svg>
+        </span>
         Dashboard
       </a>
 
@@ -52,7 +57,13 @@
         [disabled]="selectedBusinessId() === null || businesses().length === 0"
         (click)="goToBusiness()"
       >
-        <span class="nav-icon">⌂</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 11h14" />
+            <path d="M12 4v14" />
+            <path d="M7 20h10" />
+          </svg>
+        </span>
         Mi negocio
       </button>
 
@@ -62,7 +73,12 @@
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
       >
-        <span class="nav-icon">＋</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+        </span>
         Crear negocio
       </a>
 
@@ -73,7 +89,14 @@
         [disabled]="selectedBusinessId() === null || businesses().length === 0"
         (click)="goToCatalogs()"
       >
-        <span class="nav-icon">☷</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="5" width="5" height="5" rx="1" />
+            <rect x="14" y="5" width="5" height="5" rx="1" />
+            <rect x="5" y="14" width="5" height="5" rx="1" />
+            <rect x="14" y="14" width="5" height="5" rx="1" />
+          </svg>
+        </span>
         Catálogos
       </button>
 
@@ -83,7 +106,16 @@
         disabled
         aria-disabled="true"
       >
-        <span class="nav-icon">⚙</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M10 4.5h4" />
+            <path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Z" />
+            <path d="M4.8 12h2.1" />
+            <path d="M17.1 12h2.1" />
+            <path d="M12 4.8v2.1" />
+            <path d="M12 17.1v2.1" />
+          </svg>
+        </span>
         Configuración
       </button>
     </nav>
@@ -118,7 +150,12 @@
         class="logout-button"
         (click)="logout()"
       >
-        Salir
+        <span>Salir</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 7V5.5A1.5 1.5 0 0 0 12.5 4h-5A1.5 1.5 0 0 0 6 5.5v13A1.5 1.5 0 0 0 7.5 20h5A1.5 1.5 0 0 0 14 18.5V17" />
+          <path d="M10 12h8" />
+          <path d="M15 9l3 3-3 3" />
+        </svg>
       </button>
     </div>
   </aside>
