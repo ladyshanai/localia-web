@@ -1,7 +1,8 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, input, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import QRCode from 'qrcode';
 
+import { Business } from '../../../business/models/business';
 import { BusinessContextService } from '../../../../core/services/business-context.service';
 
 @Component({
@@ -16,12 +17,46 @@ export class DashboardHeroComponent implements OnInit, OnDestroy {
   private autoplayTimer: number | undefined;
   private readonly shareDemoUrl = 'https://localia.app/cafe-rincon';
 
+  readonly selectedBusiness = input<Business | null>(null);
+
   protected readonly selectedBusinessId = this.businessContextService.selectedBusinessId;
   protected readonly currentSlide = signal(0);
   protected readonly isPaused = signal(false);
   protected readonly slideCount = 3;
   protected readonly heroQrDataUrl = signal('');
   protected readonly shareQrDataUrl = signal('');
+
+  protected readonly slide1Content = computed(() => {
+    const business = this.selectedBusiness();
+
+    if (!business) {
+      return {
+        eyebrow: 'TU NEGOCIO, SIEMPRE ACTUALIZADO',
+        title: 'Creá tu catálogo y compartilo en minutos',
+        description: 'Mostrá tus productos o servicios, compartí tu enlace o QR y llegá a más clientes.',
+        buttonText: 'Crear mi negocio',
+        action: 'create',
+      };
+    }
+
+    if (business.published) {
+      return {
+        eyebrow: 'TU NEGOCIO ESTÁ PUBLICADO',
+        title: `${business.name} está publicado`,
+        description: 'Actualizá tus productos o servicios cuando quieras.\nLos cambios se reflejan automáticamente en tu catálogo público.',
+        buttonText: 'Administrar catálogos',
+        action: 'catalogs',
+      };
+    }
+
+    return {
+      eyebrow: 'TU NEGOCIO ESTÁ EN PREPARACIÓN',
+      title: `Terminá de preparar ${business.name}`,
+      description: 'Completá tu catálogo y publicalo cuando esté listo para compartir con tus clientes.',
+      buttonText: 'Continuar configurando',
+      action: 'configure',
+    };
+  });
 
   ngOnInit(): void {
     this.startAutoplay();
@@ -44,6 +79,30 @@ export class DashboardHeroComponent implements OnInit, OnDestroy {
   protected goToSlide(index: number): void {
     const normalizedIndex = (index + this.slideCount) % this.slideCount;
     this.currentSlide.set(normalizedIndex);
+  }
+
+  protected onSlide1Action(): void {
+    const action = this.slide1Content().action;
+
+    switch (action) {
+      case 'create':
+        this.goToCreateBusiness();
+        break;
+      case 'catalogs': {
+        const businessId = this.selectedBusinessId();
+        if (businessId !== null) {
+          this.router.navigate(['/business', businessId, 'catalogs']);
+        }
+        break;
+      }
+      case 'configure': {
+        const businessId = this.selectedBusinessId();
+        if (businessId !== null) {
+          this.router.navigate(['/business', businessId]);
+        }
+        break;
+      }
+    }
   }
 
   protected goToCreateBusiness(): void {

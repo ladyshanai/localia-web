@@ -45,6 +45,17 @@ export class DashboardComponent implements OnInit {
   readonly loadingBusinesses = signal(true);
   readonly businessError = signal(false);
   readonly hasBusiness = computed(() => this.businessCards().length > 0);
+  readonly selectedBusiness = computed(() => {
+    const id = this.selectedBusinessId();
+
+    if (id === null) {
+      return null;
+    }
+
+    return this.businessCards()
+      .map((card) => card.business)
+      .find((business) => business.id === id) ?? null;
+  });
 
   ngOnInit(): void {
     this.loadBusinesses();

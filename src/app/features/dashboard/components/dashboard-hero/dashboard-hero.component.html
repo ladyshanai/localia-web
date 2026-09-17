@@ -8,13 +8,13 @@
     <div class="carousel-track" [style.transform]="getSlideTransform()">
       <article class="carousel-slide slide-one">
         <div class="slide-copy">
-          <span class="eyebrow">TU NEGOCIO, SIEMPRE ACTUALIZADO</span>
-          <h2>Creá tu catálogo y compartilo en minutos</h2>
+          <span class="eyebrow">{{ slide1Content().eyebrow }}</span>
+          <h2>{{ slide1Content().title }}</h2>
           <p>
-            Mostrá tus productos o servicios, compartí tu enlace o QR y llegá a más clientes.
+            {{ slide1Content().description }}
           </p>
-          <button type="button" class="primary-button" (click)="goToCreateBusiness()">
-            <span>Crear mi negocio</span>
+          <button type="button" class="primary-button" (click)="onSlide1Action()">
+            <span>{{ slide1Content().buttonText }}</span>
             <span class="button-arrow" aria-hidden="true">→</span>
           </button>
         </div>
