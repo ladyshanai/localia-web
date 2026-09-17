@@ -346,6 +346,8 @@
 
 .main-content {
   min-width: 0;
+  background: #bebfba;
+  min-height: 100vh;
 }
 
 @media (max-width: 900px) {
