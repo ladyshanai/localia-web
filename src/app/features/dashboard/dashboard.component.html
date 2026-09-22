@@ -1,6 +1,4 @@
 <section class="content dashboard-shell">
-  <app-dashboard-hero [selectedBusiness]="selectedBusiness()" />
-
   <section class="simple-steps">
     <div class="section-heading">
       <span class="section-label">EN TRES PASOS</span>
@@ -131,7 +129,7 @@
                 class="primary-button business-manage-action"
                 (click)="goToBusinessDetail(card.business.id)"
               >
-                Administrar negocio <span aria-hidden="true">→</span>
+                Administrar negocio
               </button>
 
               @if (canViewPublicBusiness(card.business)) {
@@ -143,7 +141,7 @@
                     class="secondary-button business-public-action"
                     (click)="openPublicBusiness(card.business)"
                   >
-                    Ver público ↗
+                    Ver público
                   </button>
                 </span>
               }

@@ -1,7 +1,58 @@
 <div class="app-layout">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-logo">L</div>
+  <header class="mobile-header">
+    <div class="mobile-header-content">
+      <div class="mobile-header-brand">
+        <a class="brand-logo" routerLink="/dashboard" aria-label="Ir al inicio">L</a>
+        <span class="brand-name">Localia</span>
+      </div>
+      <button
+        type="button"
+        class="mobile-header-hamburger"
+        [attr.aria-label]="'Abrir menú'"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        (click)="toggleMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h18" />
+          <path d="M3 12h18" />
+          <path d="M3 18h18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  @if (mobileMenuOpen()) {
+    <div
+      class="mobile-overlay"
+      (click)="onOverlayClick()"
+      role="presentation"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <aside class="sidebar" [class.mobile-drawer-open]="mobileMenuOpen()">
+    <div class="mobile-drawer-header">
+      <div class="brand">
+        <a class="brand-logo" routerLink="/dashboard" aria-label="Ir al inicio">L</a>
+        <div>
+          <span class="brand-name">Localia</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="mobile-drawer-close"
+        [attr.aria-label]="'Cerrar menú'"
+        (click)="closeMobileMenu()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18" />
+          <path d="M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="brand desktop-only">
+      <a class="brand-logo" routerLink="/dashboard" aria-label="Ir al inicio">L</a>
 
       <div>
         <span class="brand-name">Localia</span>
@@ -173,8 +224,8 @@
             {{ user?.name ?? 'Usuario' }}
           </span>
 
-          <span class="user-role">
-            Administrador
+          <span class="user-email">
+            {{ user?.email ?? '' }}
           </span>
         </div>
       </div>

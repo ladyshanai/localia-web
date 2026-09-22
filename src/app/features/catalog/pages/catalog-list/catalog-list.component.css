@@ -44,7 +44,7 @@
 }
 
 .secondary-button {
-  border: 1px solid #dfe3d5;
+  border: 2px solid #dfe3d5;
   background: white;
   color: #4c591b;
   cursor: pointer;
@@ -55,6 +55,16 @@
   cursor: not-allowed;
 }
 
+.secondary-button:hover:not(:disabled),
+.secondary-button:focus-visible {
+  border-color: #bdc7ab;
+  background: #f8f9f3;
+}
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 2px solid rgba(76, 89, 27, 0.22);
+  outline-offset: 2px;
+}
 .state-card,
 .empty-card,
 .catalog-card {

@@ -377,34 +377,84 @@
 
 /* Botones */
 
-.primary-button {
-  padding: 11px 18px;
-  border: none;
-  border-radius: 9px;
-  background: #4c591b;
-  color: white;
+/*.primary-button {*/
+/*  padding: 11px 18px;*/
+/*  border: none;*/
+/*  border-radius: 9px;*/
+/*  background: #424e17;*/
+/*  color: white;*/
+/*  font: inherit;*/
+/*  font-weight: 600;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.primary-button:hover {*/
+/*  background: #2c4a25;*/
+/*}*/
+
+/*.secondary-button {*/
+/*  padding: 10px 16px;*/
+/*  border: 2px solid #69775f;*/
+/*  border-radius: 9px;*/
+/*  background: #424e17;*/
+/*  color: white;*/
+/*  font: inherit;*/
+/*  font-weight: 600;*/
+/*  cursor: pointer;*/
+/*}*/
+
+/*.secondary-button:hover {*/
+/*  background: #2c4a25;*/
+/*}*/
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 16px;
+  border-radius: 10px;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.primary-button:hover {
-  background: #3d4716;
+.primary-button {
+  border: none;
+  background: #e6eddc;
+  color: var(--localia-green-dark);
+}
+
+.primary-button:hover:not(:disabled),
+.primary-button:focus-visible {
+  transform: translateY(-1px);
+  background: #dce7cf;
+  box-shadow: none;
 }
 
 .secondary-button {
-  padding: 10px 16px;
-  border: 1px solid #dfe3d9;
-  border-radius: 9px;
-  background: white;
-  color: #4c591b;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+  border: 2px solid #d4dbc8;
+  background: #fff;
+  color: var(--localia-green-dark);
 }
 
-.secondary-button:hover {
-  background: #f7f8f4;
+.secondary-button:hover:not(:disabled),
+.secondary-button:focus-visible {
+  border-color: #bdc7ab;
+  background: #f8f9f3;
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 2px solid rgba(76, 89, 27, 0.22);
+  outline-offset: 2px;
+}
+
+.secondary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .link-button {
@@ -412,7 +462,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #4c591b;
+  color: #424e17;
   font: inherit;
   font-size: 14px;
   font-weight: 600;

@@ -45,7 +45,7 @@
           </div>
         </div>
 
-        <button type="button" class="secondary-button" (click)="goToEdit()">
+        <button type="button" class="primary-button" (click)="goToEdit()">
           Editar información
         </button>
       </div>
@@ -110,7 +110,7 @@
             </a>
 
             <div class="share-actions">
-              <button type="button" class="secondary-button" (click)="copyPublicLink()">
+              <button type="button" class="primary-button" (click)="copyPublicLink()">
                 Copiar enlace
               </button>
               <button type="button" class="secondary-button" (click)="openPublicBusiness()">
@@ -134,7 +134,7 @@
               />
             }
 
-            <button type="button" class="secondary-button" (click)="downloadQr()" [disabled]="!qrDataUrl()">
+            <button type="button" class="primary-button" (click)="downloadQr()" [disabled]="!qrDataUrl()">
               Descargar QR
             </button>
           </div>
@@ -245,7 +245,7 @@
 
               <button
                 type="button"
-                class="secondary-button"
+                class="primary-button"
                 (click)="goToCatalog(catalog.id)"
               >
                 Administrar catálogo

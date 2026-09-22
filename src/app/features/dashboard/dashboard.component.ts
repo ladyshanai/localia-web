@@ -6,7 +6,6 @@ import { catchError, map } from 'rxjs/operators';
 import { Business } from '../business/models/business';
 import { BusinessService } from '../business/services/business.service';
 import { BusinessContextService } from '../../core/services/business-context.service';
-import { DashboardHeroComponent } from './components/dashboard-hero/dashboard-hero.component';
 import { CatalogService } from '../catalog/services/catalog.service';
 import { environment } from '../../../environments/environment';
 
@@ -17,7 +16,6 @@ type DashboardBusinessCard = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [DashboardHeroComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })

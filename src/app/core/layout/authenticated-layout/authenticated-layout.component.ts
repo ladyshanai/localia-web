@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, HostListener } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
@@ -13,7 +13,7 @@ import { BusinessContextService } from '../../services/business-context.service'
   templateUrl: './authenticated-layout.component.html',
   styleUrl: './authenticated-layout.component.css',
 })
-export class AuthenticatedLayoutComponent implements OnInit {
+export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly businessService = inject(BusinessService);
@@ -24,6 +24,7 @@ export class AuthenticatedLayoutComponent implements OnInit {
   protected readonly businesses = signal<Business[]>([]);
   protected readonly businessesLoading = signal(false);
   protected readonly businessDropdownOpen = signal(false);
+  protected readonly mobileMenuOpen = signal(false);
 
   ngOnInit(): void {
     this.loadBusinesses();
@@ -35,7 +36,12 @@ export class AuthenticatedLayoutComponent implements OnInit {
       )
       .subscribe(() => {
         this.syncBusinessContextFromUrl();
+        this.closeMobileMenu();
       });
+  }
+
+  ngOnDestroy(): void {
+    this.restoreBodyScroll();
   }
 
   protected toggleBusinessDropdown(): void {
@@ -44,6 +50,43 @@ export class AuthenticatedLayoutComponent implements OnInit {
 
   protected closeBusinessDropdown(): void {
     this.businessDropdownOpen.set(false);
+  }
+
+  protected openMobileMenu(): void {
+    this.mobileMenuOpen.set(true);
+    this.preventBodyScroll();
+  }
+
+  protected closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
+    this.restoreBodyScroll();
+  }
+
+  protected toggleMobileMenu(): void {
+    if (this.mobileMenuOpen()) {
+      this.closeMobileMenu();
+    } else {
+      this.openMobileMenu();
+    }
+  }
+
+  private preventBodyScroll(): void {
+    document.body.style.overflow = 'hidden';
+  }
+
+  private restoreBodyScroll(): void {
+    document.body.style.overflow = '';
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscapeKey(): void {
+    if (this.mobileMenuOpen()) {
+      this.closeMobileMenu();
+    }
+  }
+
+  protected onOverlayClick(): void {
+    this.closeMobileMenu();
   }
 
   protected getSelectedBusinessName(): string {
@@ -57,6 +100,7 @@ export class AuthenticatedLayoutComponent implements OnInit {
     this.businessContextService.setBusinessId(businessId);
     this.router.navigate(['/business', businessId]);
     this.closeBusinessDropdown();
+    this.closeMobileMenu();
   }
 
   @HostListener('document:click', ['$event'])
@@ -169,7 +213,7 @@ export class AuthenticatedLayoutComponent implements OnInit {
     return Number.isNaN(businessId) || businessId <= 0 ? null : businessId;
   }
 
-  logout(): void {
+  protected logout(): void {
     this.authService.logout();
     this.businessContextService.clear();
     this.router.navigate(['/login']);
