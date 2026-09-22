@@ -274,21 +274,7 @@
 }
 
 .secondary-button {
-  padding: 7px 14px;
-  border: 1px solid #dfe3d9;
-  border-radius: 9px;
-  background: white;
-  color: #4c591b;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
   white-space: nowrap;
-}
-
-.secondary-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .category-edit-btn {

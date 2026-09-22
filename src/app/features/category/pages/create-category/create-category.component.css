@@ -102,56 +102,6 @@ textarea {
   margin-top: 10px;
 }
 
-.primary-button,
-.secondary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.primary-button {
-  border: none;
-  background: #e6eddc;
-  color: var(--localia-green-dark);
-}
-
-.primary-button:hover:not(:disabled),
-.primary-button:focus-visible {
-  transform: translateY(-1px);
-  background: #dce7cf;
-  box-shadow: none;
-}
-
-.secondary-button {
-  border: 2px solid #d4dbc8;
-  background: #fff;
-  color: var(--localia-green-dark);
-}
-
-.secondary-button:hover:not(:disabled),
-.secondary-button:focus-visible {
-  border-color: #bdc7ab;
-  background: #f8f9f3;
-}
-
-.primary-button:focus-visible,
-.secondary-button:focus-visible {
-  outline: 2px solid rgba(76, 89, 27, 0.22);
-  outline-offset: 2px;
-}
-
-.secondary-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 @media (max-width: 650px) {
   .create-category-page {
     width: calc(100% - 32px);

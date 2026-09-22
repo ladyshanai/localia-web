@@ -153,41 +153,6 @@ textarea {
   margin-top: 10px;
 }
 
-.primary-button,
-.secondary-button {
-  padding: 11px 20px;
-  border-radius: 9px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.primary-button {
-  border: none;
-  background: #4c591b;
-  color: white;
-}
-
-.primary-button:hover:not(:disabled) {
-  background: #3d4716;
-}
-
-.primary-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.secondary-button {
-  border: 1px solid #dfe3d9;
-  background: white;
-  color: #565d50;
-}
-
-.secondary-button:hover {
-  background: #69775f;
-}
-
 /* Responsive */
 
 @media (max-width: 650px) {

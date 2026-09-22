@@ -28,43 +28,6 @@
   line-height: 1.6;
 }
 
-.primary-button,
-.secondary-button {
-  padding: 12px 20px;
-  border-radius: 10px;
-  font-weight: 600;
-  font: inherit;
-}
-
-.primary-button {
-  border: none;
-  background: #4c591b;
-  color: white;
-  cursor: pointer;
-}
-
-.secondary-button {
-  border: 2px solid #dfe3d5;
-  background: white;
-  color: #4c591b;
-  cursor: pointer;
-}
-
-.secondary-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.secondary-button:hover:not(:disabled),
-.secondary-button:focus-visible {
-  border-color: #bdc7ab;
-  background: #f8f9f3;
-}
-.primary-button:focus-visible,
-.secondary-button:focus-visible {
-  outline: 2px solid rgba(76, 89, 27, 0.22);
-  outline-offset: 2px;
-}
 .state-card,
 .empty-card,
 .catalog-card {

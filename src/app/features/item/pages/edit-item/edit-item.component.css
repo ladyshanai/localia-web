@@ -122,36 +122,6 @@ textarea {
   margin-top: 10px;
 }
 
-.primary-button,
-.secondary-button {
-  padding: 11px 18px;
-  border-radius: 9px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.primary-button {
-  border: none;
-  background: #4c591b;
-  color: white;
-}
-
-.primary-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.secondary-button {
-  border: 1px solid #dfe3d9;
-  background: white;
-  color: #565d50;
-}
-
-.secondary-button:hover {
-  background: #f7f8f4;
-}
-
 /* Estado de carga / error */
 
 .state-card {
