@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -8,7 +8,9 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { of, switchMap } from 'rxjs';
 
+import { Item } from '../../models/item';
 import { UpdateItemRequest } from '../../models/update-item-request';
 import { ItemService } from '../../services/item.service';
 
@@ -29,7 +31,7 @@ const promotionalPriceLessThanPrice: ValidatorFn = (
   templateUrl: './edit-item.component.html',
   styleUrl: './edit-item.component.css',
 })
-export class EditItemComponent implements OnInit {
+export class EditItemComponent implements OnDestroy, OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -44,6 +46,13 @@ export class EditItemComponent implements OnInit {
   readonly submitting = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly submitError = signal<string | null>(null);
+  readonly imageError = signal<string | null>(null);
+  readonly selectedImageFile = signal<File | null>(null);
+  readonly imagePreviewUrl = signal<string | null>(null);
+  readonly existingImageUrl = signal<string | null>(null);
+  readonly displayedImageUrl = computed(
+    () => this.imagePreviewUrl() ?? this.existingImageUrl()
+  );
 
   readonly form = this.formBuilder.nonNullable.group(
     {
@@ -52,10 +61,13 @@ export class EditItemComponent implements OnInit {
       price: [null as unknown as number, [Validators.required, Validators.min(0)]],
       promotionalPrice: [null as unknown as number, Validators.min(0)],
       unit: ['', Validators.maxLength(50)],
-      imageUrl: ['', Validators.maxLength(1000)],
     },
     { validators: promotionalPriceLessThanPrice }
   );
+
+  ngOnDestroy(): void {
+    this.revokeImagePreview();
+  }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -82,13 +94,14 @@ export class EditItemComponent implements OnInit {
       this.loadError.set(null);
       this.submitError.set(null);
       this.submitting.set(false);
+      this.clearSelectedImage();
+      this.existingImageUrl.set(null);
       this.form.reset({
         name: '',
         description: '',
         price: undefined,
         promotionalPrice: undefined,
         unit: '',
-        imageUrl: '',
       });
       this.loadItem();
     });
@@ -108,8 +121,8 @@ export class EditItemComponent implements OnInit {
             price: item.price,
             promotionalPrice: item.promotionalPrice ?? undefined,
             unit: item.unit ?? '',
-            imageUrl: item.imageUrl ?? '',
           });
+          this.existingImageUrl.set(item.imageUrl ?? null);
           this.loading.set(false);
         },
         error: (err) => {
@@ -133,7 +146,7 @@ export class EditItemComponent implements OnInit {
     this.submitting.set(true);
     this.submitError.set(null);
 
-    const { name, description, price, promotionalPrice, unit, imageUrl } =
+    const { name, description, price, promotionalPrice, unit } =
       this.form.getRawValue();
 
     const request: UpdateItemRequest = {
@@ -142,11 +155,24 @@ export class EditItemComponent implements OnInit {
       price,
       ...(promotionalPrice != null ? { promotionalPrice } : {}),
       ...(unit ? { unit } : {}),
-      ...(imageUrl ? { imageUrl } : {}),
     };
 
     this.itemService
       .updateItem(this.businessId, this.catalogId, this.categoryId, this.itemId, request)
+      .pipe(
+        switchMap((item: Item) => {
+          const file = this.selectedImageFile();
+          return file
+            ? this.itemService.uploadImage(
+                this.businessId,
+                this.catalogId,
+                this.categoryId,
+                item.id,
+                file
+              )
+            : of(item);
+        })
+      )
       .subscribe({
         next: () => {
           this.router.navigate([
@@ -157,13 +183,61 @@ export class EditItemComponent implements OnInit {
           ]);
         },
         error: (err) => {
-          console.error('Error actualizando producto:', err);
+          console.error('Error guardando cambios o imagen:', err);
           this.submitError.set(
-            'No pudimos guardar los cambios. Intentá nuevamente.'
+            'No pudimos guardar los cambios o su imagen. Intentá nuevamente.'
           );
           this.submitting.set(false);
         },
       });
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.clearSelectedImage();
+      this.imageError.set('Seleccioná una imagen JPG, PNG o WEBP.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.clearSelectedImage();
+      this.imageError.set('La imagen no puede superar los 5 MB.');
+      return;
+    }
+
+    this.imageError.set(null);
+    this.setSelectedImage(file);
+  }
+
+  clearSelectedImage(): void {
+    this.setSelectedImage(null);
+    this.imageError.set(null);
+  }
+
+  private setSelectedImage(file: File | null): void {
+    this.revokeImagePreview();
+    this.selectedImageFile.set(file);
+    this.imagePreviewUrl.set(file ? URL.createObjectURL(file) : null);
+  }
+
+  private revokeImagePreview(): void {
+    const previewUrl = this.imagePreviewUrl();
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      this.imagePreviewUrl.set(null);
+    }
   }
 
   cancel(): void {

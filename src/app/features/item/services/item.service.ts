@@ -49,6 +49,22 @@ export class ItemService {
     );
   }
 
+  uploadImage(
+    businessId: number,
+    catalogId: number,
+    categoryId: number,
+    itemId: number,
+    file: File
+  ): Observable<Item> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<Item>(
+      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items/${itemId}/image`,
+      formData
+    );
+  }
+
   updateItem(
     businessId: number,
     catalogId: number,

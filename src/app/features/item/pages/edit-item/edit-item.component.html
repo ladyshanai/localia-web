@@ -124,19 +124,73 @@
           }
         </div>
 
-        <!-- URL de imagen -->
+        <!-- Imagen -->
         <div class="form-group">
-          <label for="imageUrl">URL de imagen</label>
+          <label for="imageFile">Imagen</label>
 
           <input
-            id="imageUrl"
-            type="url"
-            formControlName="imageUrl"
-            placeholder="https://..."
+            id="imageFile"
+            #imageFileInput
+            class="image-file-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-describedby="imageHelp"
+            aria-hidden="true"
+            tabindex="-1"
+            (change)="onImageSelected($event)"
           />
 
-          @if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('maxlength')) {
-            <span class="field-error">La URL no puede superar los 1000 caracteres.</span>
+          <div class="image-upload-area">
+            @if (displayedImageUrl(); as previewUrl) {
+              <div class="image-preview">
+                <img
+                  [src]="previewUrl"
+                  [alt]="imagePreviewUrl() ? 'Vista previa de la nueva imagen' : 'Imagen actual del producto'"
+                />
+                <div class="image-preview-details">
+                  <span class="image-status">
+                    {{ imagePreviewUrl() ? 'Imagen seleccionada' : 'Imagen actual' }}
+                  </span>
+                  <div class="image-actions">
+                    <button
+                      type="button"
+                      class="secondary-button image-select-button"
+                      aria-describedby="imageHelp"
+                      (click)="imageFileInput.click()"
+                    >
+                      Cambiar imagen
+                    </button>
+                    @if (selectedImageFile()) {
+                      <button
+                        type="button"
+                        class="image-remove-button"
+                        (click)="clearSelectedImage()"
+                      >
+                        Quitar nueva imagen
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div class="image-empty">
+                <p class="image-empty-title">Agregá una imagen para mostrar tu producto.</p>
+                <button
+                  type="button"
+                  class="secondary-button image-select-button"
+                  aria-describedby="imageHelp"
+                  (click)="imageFileInput.click()"
+                >
+                  Seleccionar imagen
+                </button>
+              </div>
+            }
+          </div>
+
+          <span id="imageHelp" class="image-help">JPG, PNG o WEBP. Máximo 5 MB.</span>
+
+          @if (imageError()) {
+            <span class="field-error" role="alert">{{ imageError() }}</span>
           }
         </div>
 
