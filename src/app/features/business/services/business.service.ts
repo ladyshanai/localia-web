@@ -34,6 +34,26 @@ export class BusinessService {
     return this.http.put<Business>(`${this.apiUrl}/${id}`, request);
   }
 
+  uploadLogo(businessId: number, file: File): Observable<Business> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<Business>(
+      `${this.apiUrl}/${businessId}/logo`,
+      formData
+    );
+  }
+
+  uploadCover(businessId: number, file: File): Observable<Business> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<Business>(
+      `${this.apiUrl}/${businessId}/cover`,
+      formData
+    );
+  }
+
   updatePublication(businessId: number, published: boolean): Observable<Business> {
     const request: UpdateBusinessPublicationRequest = { published };
     return this.http.patch<Business>(`${this.apiUrl}/${businessId}/publication`, request);

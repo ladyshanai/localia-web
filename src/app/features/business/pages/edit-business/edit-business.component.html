@@ -112,6 +112,88 @@
           />
         </div>
 
+        <div class="image-management">
+          <section class="form-group image-field" aria-labelledby="logo-label">
+            <span class="image-label" id="logo-label">Logo</span>
+            <input
+              #logoFileInput
+              id="logoFile"
+              class="image-file-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby="logoHelp"
+              [disabled]="submitting()"
+              (change)="onImageSelected($event, 'logo')"
+            />
+
+            <div class="image-upload-area">
+              @if (displayedLogoUrl(); as logoUrl) {
+                <div class="image-preview image-preview--logo">
+                  <img
+                    [src]="logoUrl"
+                    [alt]="logoPreviewUrl() ? 'Vista previa del nuevo logo' : 'Logo actual del negocio'"
+                  />
+                </div>
+              } @else {
+                <p class="image-empty">Todavía no hay un logo.</p>
+              }
+              <button
+                type="button"
+                class="secondary-button image-select-button"
+                aria-describedby="logoHelp"
+                [disabled]="submitting()"
+                (click)="logoFileInput.click()"
+              >
+                Cambiar logo
+              </button>
+            </div>
+            <span id="logoHelp" class="image-help">JPG, PNG o WEBP. Máximo 5 MB.</span>
+            @if (logoError()) {
+              <span class="field-error" role="alert">{{ logoError() }}</span>
+            }
+          </section>
+
+          <section class="form-group image-field" aria-labelledby="cover-label">
+            <span class="image-label" id="cover-label">Portada</span>
+            <input
+              #coverFileInput
+              id="coverFile"
+              class="image-file-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby="coverHelp"
+              [disabled]="submitting()"
+              (change)="onImageSelected($event, 'cover')"
+            />
+
+            <div class="image-upload-area">
+              @if (displayedCoverUrl(); as coverUrl) {
+                <div class="image-preview image-preview--cover">
+                  <img
+                    [src]="coverUrl"
+                    [alt]="coverPreviewUrl() ? 'Vista previa de la nueva portada' : 'Portada actual del negocio'"
+                  />
+                </div>
+              } @else {
+                <p class="image-empty">Todavía no hay una portada.</p>
+              }
+              <button
+                type="button"
+                class="secondary-button image-select-button"
+                aria-describedby="coverHelp"
+                [disabled]="submitting()"
+                (click)="coverFileInput.click()"
+              >
+                Cambiar portada
+              </button>
+            </div>
+            <span id="coverHelp" class="image-help">JPG, PNG o WEBP. Máximo 5 MB.</span>
+            @if (coverError()) {
+              <span class="field-error" role="alert">{{ coverError() }}</span>
+            }
+          </section>
+        </div>
+
         <div class="form-group">
           <label>Color principal</label>
 
@@ -190,7 +272,7 @@
           <button
             type="submit"
             class="primary-button"
-            [disabled]="submitting()"
+            [disabled]="form.invalid || submitting() || (!form.dirty && !selectedLogoFile() && !selectedCoverFile())"
           >
             {{ submitting() ? 'Guardando...' : 'Guardar cambios' }}
           </button>
