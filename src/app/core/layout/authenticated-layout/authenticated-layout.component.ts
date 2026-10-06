@@ -1,5 +1,6 @@
-import { Component, OnInit, OnDestroy, inject, signal, HostListener } from '@angular/core';
+import { Component, DestroyRef, OnInit, OnDestroy, inject, signal, HostListener } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
 import { AuthService } from '../../../features/auth/services/auth.service';
@@ -15,6 +16,7 @@ import { BusinessContextService } from '../../services/business-context.service'
 })
 export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly businessService = inject(BusinessService);
   private readonly businessContextService = inject(BusinessContextService);
@@ -32,7 +34,8 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
 
     this.router.events
       .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
         this.syncBusinessContextFromUrl();
