@@ -108,7 +108,7 @@ export class CreateItemComponent implements OnDestroy, OnInit {
       ...(description ? { description } : {}),
       price,
       ...(promotionalPrice != null ? { promotionalPrice } : {}),
-      ...(unit ? { unit } : {}),
+      unit: unit.trim() || null,
     };
 
     this.itemService

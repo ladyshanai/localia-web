@@ -3,6 +3,6 @@ export interface UpdateItemRequest {
   description?: string;
   price?: number;
   promotionalPrice?: number;
-  unit?: string;
+  unit?: string | null;
   imageUrl?: string;
 }

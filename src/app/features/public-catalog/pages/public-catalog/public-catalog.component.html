@@ -131,8 +131,8 @@
                           {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                         </span>
                       }
-                      @if (item.unit) {
-                        <span class="item-row__unit">{{ item.unit }}</span>
+                      @if (item.unit?.trim(); as unit) {
+                        <span class="item-row__unit">Por {{ unit }}</span>
                       }
                     </div>
                     @if (!item.available) {
@@ -207,8 +207,8 @@
                             {{ item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                           </span>
                         }
-                        @if (item.unit) {
-                          <span class="item-row__unit">{{ item.unit }}</span>
+                        @if (item.unit?.trim(); as unit) {
+                          <span class="item-row__unit">Por {{ unit }}</span>
                         }
                       </div>
                       @if (!item.available) {

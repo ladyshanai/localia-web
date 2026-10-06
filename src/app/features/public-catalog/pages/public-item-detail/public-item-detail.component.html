@@ -57,8 +57,8 @@
                     {{ data.item.price | currency: data.catalog.currency : 'symbol' : '1.0-0' : 'es-AR' }}
                   </span>
                 }
-                @if (data.item.unit) {
-                  <span class="price-unit">por {{ data.item.unit }}</span>
+                @if (data.item.unit?.trim(); as unit) {
+                  <span class="price-unit">Por {{ unit }}</span>
                 }
               </div>
             </div>

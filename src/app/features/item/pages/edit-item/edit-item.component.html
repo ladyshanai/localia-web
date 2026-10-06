@@ -110,13 +110,13 @@
 
         <!-- Unidad -->
         <div class="form-group">
-          <label for="unit">Unidad</label>
+          <label for="unit">Unidad de venta (opcional)</label>
 
           <input
             id="unit"
             type="text"
             formControlName="unit"
-            placeholder="Ej: kg, litro, porción"
+            placeholder="Ej: unidad, kg, 500 g, porción, taza"
           />
 
           @if (form.controls.unit.touched && form.controls.unit.hasError('maxlength')) {

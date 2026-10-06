@@ -61,8 +61,8 @@
                     <p class="item-description">{{ item.description }}</p>
                   }
 
-                  @if (item.unit) {
-                    <p class="item-unit">Por {{ item.unit }}</p>
+                  @if (item.unit?.trim(); as unit) {
+                    <p class="item-unit">Por {{ unit }}</p>
                   }
                 </div>
 
