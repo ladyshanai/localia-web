@@ -31,13 +31,6 @@ export const routes: Routes = [
       ),
   },
   {
-    path: ':businessSlug',
-    loadComponent: () =>
-      import('./features/public-catalog/pages/public-business/public-business.component').then(
-        (component) => component.PublicBusinessComponent
-      ),
-  },
-  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -130,6 +123,13 @@ export const routes: Routes = [
           ),
       },
     ],
+  },
+  {
+    path: ':businessSlug',
+    loadComponent: () =>
+      import('./features/public-catalog/pages/public-business/public-business.component').then(
+        (component) => component.PublicBusinessComponent
+      ),
   },
   {
     path: '**',
