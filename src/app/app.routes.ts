@@ -17,6 +17,20 @@ export const routes: Routes = [
     redirectTo: 'dashboard',
   },
   {
+    path: ':businessSlug/catalog/:catalogId/item/:itemId',
+    loadComponent: () =>
+      import('./features/public-catalog/pages/public-item-detail/public-item-detail.component').then(
+        (component) => component.PublicItemDetailComponent
+      ),
+  },
+  {
+    path: ':businessSlug/catalog/:catalogId',
+    loadComponent: () =>
+      import('./features/public-catalog/pages/public-catalog/public-catalog.component').then(
+        (component) => component.PublicCatalogComponent
+      ),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -109,20 +123,6 @@ export const routes: Routes = [
           ),
       },
     ],
-  },
-  {
-    path: ':businessSlug/catalog/:catalogId/item/:itemId',
-    loadComponent: () =>
-      import('./features/public-catalog/pages/public-item-detail/public-item-detail.component').then(
-        (component) => component.PublicItemDetailComponent
-      ),
-  },
-  {
-    path: ':businessSlug/catalog/:catalogId',
-    loadComponent: () =>
-      import('./features/public-catalog/pages/public-catalog/public-catalog.component').then(
-        (component) => component.PublicCatalogComponent
-      ),
   },
   {
     path: ':businessSlug',

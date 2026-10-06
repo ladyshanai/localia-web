@@ -19,10 +19,15 @@ const promotionalPriceLessThanPrice: ValidatorFn = (
 ): ValidationErrors | null => {
   const price = control.get('price')?.value;
   const promo = control.get('promotionalPrice')?.value;
-  if (promo !== null && promo !== '' && price !== null && price !== '') {
-    return Number(promo) < Number(price) ? null : { promoNotLessThanPrice: true };
+  const promotionalPriceIsEmpty =
+    promo === null || promo === undefined || promo === '';
+  const priceIsEmpty = price === null || price === undefined || price === '';
+
+  if (promotionalPriceIsEmpty || priceIsEmpty) {
+    return null;
   }
-  return null;
+
+  return Number(promo) < Number(price) ? null : { promoNotLessThanPrice: true };
 };
 
 @Component({
@@ -54,13 +59,22 @@ export class EditItemComponent implements OnDestroy, OnInit {
     () => this.imagePreviewUrl() ?? this.existingImageUrl()
   );
 
-  readonly form = this.formBuilder.nonNullable.group(
+  readonly form = this.formBuilder.group(
     {
-      name: ['', [Validators.required, Validators.maxLength(150)]],
-      description: [''],
-      price: [null as unknown as number, [Validators.required, Validators.min(0)]],
-      promotionalPrice: [null as unknown as number, Validators.min(0)],
-      unit: ['', Validators.maxLength(50)],
+      name: this.formBuilder.nonNullable.control('', [
+        Validators.required,
+        Validators.maxLength(150),
+      ]),
+      description: this.formBuilder.nonNullable.control(''),
+      price: this.formBuilder.control<number | null>(null, [
+        Validators.required,
+        Validators.min(0),
+      ]),
+      promotionalPrice: this.formBuilder.control<number | null>(
+        null,
+        Validators.min(0)
+      ),
+      unit: this.formBuilder.nonNullable.control('', Validators.maxLength(50)),
     },
     { validators: promotionalPriceLessThanPrice }
   );
@@ -99,8 +113,8 @@ export class EditItemComponent implements OnDestroy, OnInit {
       this.form.reset({
         name: '',
         description: '',
-        price: undefined,
-        promotionalPrice: undefined,
+        price: null,
+        promotionalPrice: null,
         unit: '',
       });
       this.loadItem();
@@ -119,9 +133,10 @@ export class EditItemComponent implements OnDestroy, OnInit {
             name: item.name,
             description: item.description ?? '',
             price: item.price,
-            promotionalPrice: item.promotionalPrice ?? undefined,
+            promotionalPrice: item.promotionalPrice ?? null,
             unit: item.unit ?? '',
           });
+          this.form.markAsPristine();
           this.existingImageUrl.set(item.imageUrl ?? null);
           this.loading.set(false);
         },
@@ -134,7 +149,8 @@ export class EditItemComponent implements OnDestroy, OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid) {
+    const price = this.form.controls.price.value;
+    if (this.form.invalid || price === null) {
       this.form.markAllAsTouched();
       return;
     }
@@ -146,12 +162,12 @@ export class EditItemComponent implements OnDestroy, OnInit {
     this.submitting.set(true);
     this.submitError.set(null);
 
-    const { name, description, price, promotionalPrice, unit } =
+    const { name, description, promotionalPrice, unit } =
       this.form.getRawValue();
 
     const request: UpdateItemRequest = {
-      name,
-      ...(description ? { description } : {}),
+      name: name.trim(),
+      ...(description.trim() ? { description: description.trim() } : {}),
       price,
       ...(promotionalPrice != null ? { promotionalPrice } : {}),
       unit: unit.trim() || null,

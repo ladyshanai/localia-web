@@ -206,7 +206,7 @@
           <button
             type="submit"
             class="primary-button"
-            [disabled]="form.invalid || submitting()"
+            [disabled]="form.invalid || submitting() || (!form.dirty && !selectedImageFile())"
           >
             @if (submitting()) {
               Guardando...
