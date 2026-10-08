@@ -21,13 +21,19 @@
       type="button"
       class="secondary-button category-edit-btn"
       [attr.aria-label]="'Editar categoría ' + category().name"
-      disabled
+      (click)="onEditCategory()"
     >
       Editar categoría
     </button>
   </div>
 
   <div class="items-area">
+
+    <div class="items-toolbar">
+      <button type="button" class="add-item-button" (click)="goToCreateItem()">
+        + Agregar producto o servicio
+      </button>
+    </div>
 
     @if (loading()) {
 
@@ -36,14 +42,11 @@
     } @else if (loadError()) {
 
       <p class="items-error">{{ loadError() }}</p>
+      <button type="button" class="secondary-button" (click)="loadItems()">
+        Reintentar
+      </button>
 
     } @else {
-
-      <div class="items-toolbar">
-        <button type="button" class="add-item-button" (click)="goToCreateItem()">
-          + Agregar producto o servicio
-        </button>
-      </div>
 
       @if (hasItems()) {
 

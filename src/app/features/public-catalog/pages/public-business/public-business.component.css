@@ -28,6 +28,13 @@
   color: #b91c1c;
 }
 
+.state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 .spinner {
   width: 2rem;
   height: 2rem;

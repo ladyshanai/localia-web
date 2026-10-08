@@ -11,6 +11,12 @@
   } @else if (error()) {
     <div class="state" role="alert">
       <p class="error">{{ error() }}</p>
+      <div class="state__actions">
+        @if (!notAvailable()) {
+          <button type="button" class="primary-button" (click)="loadBusiness()">Reintentar</button>
+        }
+        <button type="button" class="secondary-button" (click)="goBack()">Volver</button>
+      </div>
     </div>
   } @else if (businessData(); as data) {
     <header class="hero">

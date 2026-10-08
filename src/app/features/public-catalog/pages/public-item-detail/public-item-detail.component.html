@@ -11,6 +11,14 @@
   } @else if (error()) {
     <div class="state-fullscreen" role="alert">
       <p class="error-message">{{ error() }}</p>
+      <div class="state-actions">
+        @if (!notAvailable()) {
+          <button type="button" class="primary-button" (click)="loadItem()">Reintentar</button>
+        }
+        @if (businessSlug && catalogId > 0) {
+          <button type="button" class="secondary-button" (click)="goBackToCatalog()">Volver al catálogo</button>
+        }
+      </div>
     </div>
   } @else if (itemData(); as data) {
     <main class="item-detail-page">

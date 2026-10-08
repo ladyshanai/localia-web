@@ -1,4 +1,5 @@
-import { NgOptimizedImage } from '@angular/common';
+import { Location, NgOptimizedImage } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -16,12 +17,14 @@ import { PublicCatalogService } from '../../services/public-catalog.service';
 export class PublicBusinessComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly publicCatalogService = inject(PublicCatalogService);
 
   businessSlug = '';
   readonly businessData = signal<PublicBusinessPageResponse | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly notAvailable = signal(false);
 
   readonly primaryColor = computed(
     () => this.businessData()?.business.primaryColor || '#4f46e5'
@@ -39,7 +42,8 @@ export class PublicBusinessComponent implements OnInit {
       if (!slug) {
         this.businessSlug = '';
         this.businessData.set(null);
-        this.error.set('No pudimos identificar el negocio.');
+        this.error.set('Este negocio no está disponible.');
+        this.notAvailable.set(true);
         this.loading.set(false);
         return;
       }
@@ -47,19 +51,22 @@ export class PublicBusinessComponent implements OnInit {
       this.businessSlug = slug;
       this.businessData.set(null);
       this.error.set(null);
+      this.notAvailable.set(false);
       this.loadBusiness();
     });
   }
 
   loadBusiness(): void {
     if (!this.businessSlug) {
-      this.error.set('No pudimos identificar el negocio.');
+      this.error.set('Este negocio no está disponible.');
+      this.notAvailable.set(true);
       this.loading.set(false);
       return;
     }
 
     this.loading.set(true);
     this.error.set(null);
+    this.notAvailable.set(false);
     this.businessData.set(null);
 
     this.publicCatalogService.getPublicBusiness(this.businessSlug).subscribe({
@@ -69,10 +76,20 @@ export class PublicBusinessComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error cargando negocio público:', err);
-        this.error.set('No pudimos cargar el negocio. Intentá nuevamente.');
+        const notAvailable = err instanceof HttpErrorResponse && err.status === 404;
+        this.notAvailable.set(notAvailable);
+        this.error.set(
+          notAvailable
+            ? 'Este negocio no está disponible.'
+            : 'No pudimos cargar el negocio. Intentá nuevamente.'
+        );
         this.loading.set(false);
       },
     });
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 
   goToCatalog(catalogId: number): void {

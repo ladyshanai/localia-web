@@ -43,6 +43,13 @@
   font-weight: 600;
 }
 
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 .spinner {
   width: 2rem;
   height: 2rem;

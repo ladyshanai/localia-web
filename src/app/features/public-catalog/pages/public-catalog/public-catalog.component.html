@@ -11,6 +11,14 @@
   } @else if (error()) {
     <div class="state-fullscreen" role="alert">
       <p class="error-message">{{ error() }}</p>
+      <div class="state-actions">
+        @if (!notAvailable()) {
+          <button type="button" class="primary-button" (click)="loadCatalog()">Reintentar</button>
+        }
+        @if (businessSlug) {
+          <button type="button" class="secondary-button" (click)="goToBusiness()">Volver al negocio</button>
+        }
+      </div>
     </div>
   } @else if (catalogData(); as data) {
 
@@ -73,6 +81,12 @@
 
     <!-- ====== MAIN CONTENT ====== -->
     <main class="catalog-body inner" id="main-content">
+
+      @if (data.categories.length === 0) {
+        <p class="category__empty">
+          Este catálogo todavía no tiene productos o servicios disponibles.
+        </p>
+      }
 
       <!-- FEATURED -->
       @if (featuredItems().length > 0) {

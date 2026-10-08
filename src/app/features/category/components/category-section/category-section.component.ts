@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, effect, computed, inject, input, signal } from '@angular/core';
+import { Component, effect, computed, inject, input, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Category } from '../../models/category';
@@ -21,6 +21,7 @@ export class CategorySectionComponent {
   readonly businessId = input.required<number>();
   readonly catalogId = input.required<number>();
   readonly currency = input.required<string>();
+  readonly editCategory = output<number>();
 
   readonly items = signal<Item[]>([]);
   readonly loading = signal(true);
@@ -43,6 +44,14 @@ export class CategorySectionComponent {
     const catalogId = this.catalogId();
     const categoryId = this.category().id;
 
+    this.loadItems(businessId, catalogId, categoryId);
+  });
+
+  loadItems(
+    businessId = this.businessId(),
+    catalogId = this.catalogId(),
+    categoryId = this.category().id
+  ): void {
     this.loading.set(true);
     this.loadError.set(null);
     this.items.set([]);
@@ -58,7 +67,11 @@ export class CategorySectionComponent {
         this.loading.set(false);
       },
     });
-  });
+  }
+
+  onEditCategory(): void {
+    this.editCategory.emit(this.category().id);
+  }
 
   goToCreateItem(): void {
     this.router.navigate([

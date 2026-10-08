@@ -1,4 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -22,6 +23,7 @@ export class PublicCatalogComponent implements OnInit {
   readonly catalogData = signal<PublicCatalogResponse | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly notAvailable = signal(false);
 
   readonly featuredItems = computed<PublicItem[]>(() => {
     const data = this.catalogData();
@@ -47,7 +49,8 @@ export class PublicCatalogComponent implements OnInit {
         this.businessSlug = '';
         this.catalogId = 0;
         this.catalogData.set(null);
-        this.error.set('No pudimos identificar el catálogo.');
+        this.error.set('Este catálogo no está disponible.');
+        this.notAvailable.set(true);
         this.loading.set(false);
         return;
       }
@@ -57,19 +60,22 @@ export class PublicCatalogComponent implements OnInit {
       this.catalogData.set(null);
       this.failedImages.set(new Set());
       this.error.set(null);
+      this.notAvailable.set(false);
       this.loadCatalog();
     });
   }
 
   loadCatalog(): void {
     if (!this.businessSlug || !Number.isInteger(this.catalogId) || this.catalogId <= 0) {
-      this.error.set('No pudimos identificar el catálogo.');
+      this.error.set('Este catálogo no está disponible.');
+      this.notAvailable.set(true);
       this.loading.set(false);
       return;
     }
 
     this.loading.set(true);
     this.error.set(null);
+    this.notAvailable.set(false);
     this.catalogData.set(null);
     this.failedImages.set(new Set());
 
@@ -80,7 +86,13 @@ export class PublicCatalogComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error cargando catálogo público:', err);
-        this.error.set('No pudimos cargar el catálogo. Intentá nuevamente.');
+        const notAvailable = err instanceof HttpErrorResponse && err.status === 404;
+        this.notAvailable.set(notAvailable);
+        this.error.set(
+          notAvailable
+            ? 'Este catálogo no está disponible.'
+            : 'No pudimos cargar el catálogo. Intentá nuevamente.'
+        );
         this.loading.set(false);
       },
     });

@@ -1,4 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -23,6 +24,7 @@ export class PublicItemDetailComponent implements OnInit {
   readonly itemData = signal<PublicItemDetailResponse | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly notAvailable = signal(false);
   readonly imageFailed = signal(false);
 
   readonly primaryColor = computed(
@@ -34,7 +36,7 @@ export class PublicItemDetailComponent implements OnInit {
   readonly whatsappLink = computed(() => {
     const data = this.itemData();
 
-    if (!data || data.catalog.whatsappEnabled !== true) {
+    if (!data || !data.catalog.whatsappEnabled) {
       return null;
     }
 
@@ -72,7 +74,8 @@ export class PublicItemDetailComponent implements OnInit {
         this.itemId = 0;
         this.itemData.set(null);
         this.imageFailed.set(false);
-        this.error.set('No pudimos identificar el producto o servicio.');
+        this.error.set('Este producto o servicio no está disponible.');
+        this.notAvailable.set(true);
         this.loading.set(false);
         return;
       }
@@ -83,6 +86,7 @@ export class PublicItemDetailComponent implements OnInit {
       this.itemData.set(null);
       this.imageFailed.set(false);
       this.error.set(null);
+      this.notAvailable.set(false);
       this.loadItem();
     });
   }
@@ -95,13 +99,15 @@ export class PublicItemDetailComponent implements OnInit {
       !Number.isInteger(this.itemId) ||
       this.itemId <= 0
     ) {
-      this.error.set('No pudimos identificar el producto o servicio.');
+      this.error.set('Este producto o servicio no está disponible.');
+      this.notAvailable.set(true);
       this.loading.set(false);
       return;
     }
 
     this.loading.set(true);
     this.error.set(null);
+    this.notAvailable.set(false);
     this.itemData.set(null);
     this.imageFailed.set(false);
 
@@ -112,7 +118,13 @@ export class PublicItemDetailComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error cargando item público:', err);
-        this.error.set('No pudimos cargar el producto o servicio. Intentá nuevamente.');
+        const notAvailable = err instanceof HttpErrorResponse && err.status === 404;
+        this.notAvailable.set(notAvailable);
+        this.error.set(
+          notAvailable
+            ? 'Este producto o servicio no está disponible.'
+            : 'No pudimos cargar el producto o servicio. Intentá nuevamente.'
+        );
         this.loading.set(false);
       },
     });
