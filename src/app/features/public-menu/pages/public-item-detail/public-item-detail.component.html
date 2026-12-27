@@ -1,0 +1,124 @@
+<div
+  class="item-detail-root"
+  [style.--color-primary]="primaryColor()"
+  [style.--color-secondary]="secondaryColor()"
+>
+  @if (loading()) {
+    <div class="state-fullscreen" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Cargando producto...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state-fullscreen" role="alert">
+      <p class="error-message">{{ error() }}</p>
+      <div class="state-actions">
+        @if (!notAvailable()) {
+          <button type="button" class="primary-button" (click)="loadItem()">Reintentar</button>
+        }
+        @if (canGoBack()) {
+          <button type="button" class="secondary-button" (click)="goBackToMenu()">Volver al menú</button>
+        }
+      </div>
+    </div>
+  } @else if (itemData(); as data) {
+    @if (table(); as table) {
+      <app-table-bar [name]="table.name" />
+    }
+    <main class="item-detail-page">
+      <div class="inner">
+        <button type="button" class="back-link" (click)="goBackToMenu()">
+          ← Volver al menú
+        </button>
+
+        <section class="item-card" aria-labelledby="item-name">
+          <div class="item-media">
+            @if (hasVisibleImage()) {
+              <img
+                class="item-image"
+                [src]="data.item.imageUrl"
+                [alt]="data.item.name"
+                (error)="markImageAsFailed()"
+              />
+            } @else {
+              <div class="item-image item-image--placeholder" aria-hidden="true">
+                <span>{{ data.item.name.charAt(0) }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="item-content">
+            <div class="item-header">
+              <div>
+                <h1 class="item-name" id="item-name">{{ data.item.name }}</h1>
+                @if (!data.item.available) {
+                  <p class="availability-badge" role="status">No disponible</p>
+                }
+              </div>
+
+              <app-item-price class="price-block" [item]="data.item" />
+            </div>
+
+            @if (data.item.description) {
+              <section class="content-section" aria-labelledby="item-description-title">
+                <h2 class="section-title" id="item-description-title">Descripción</h2>
+                <p class="item-description">{{ data.item.description }}</p>
+              </section>
+            }
+
+            @for (group of data.item.optionGroups; track group.id) {
+              <section class="content-section" [attr.aria-labelledby]="'group-' + group.id">
+                <h2 class="section-title" [id]="'group-' + group.id">
+                  {{ group.name }}
+                  <span class="option-rule">{{ describeSelection(group) }}</span>
+                </h2>
+                <ul class="option-list">
+                  @for (option of group.options; track option.id) {
+                    <li class="option" [class.option--unavailable]="!option.available">
+                      <span>
+                        {{ option.name }}
+                        @if (!option.available) {
+                          <span class="option-note">No disponible</span>
+                        }
+                      </span>
+                      @if (option.additionalPrice > 0) {
+                        <span class="option-price">
+                          + {{ option.additionalPrice | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+
+            <section class="content-section business-summary" aria-labelledby="business-summary-title">
+              <h2 class="section-title" id="business-summary-title">Sobre el negocio</h2>
+              <p class="business-name">{{ data.business.name }}</p>
+              @if (data.business.description) {
+                <p class="business-text">{{ data.business.description }}</p>
+              }
+              @if (data.business.address) {
+                <p class="business-text">{{ data.business.address }}</p>
+              }
+            </section>
+
+            @if (whatsappLink(); as whatsappLink) {
+              <a
+                class="whatsapp-button"
+                [href]="whatsappLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Contactar por WhatsApp
+              </a>
+            }
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        <p>Creado con <span class="footer__brand">Localia</span></p>
+      </footer>
+    </main>
+  }
+</div>

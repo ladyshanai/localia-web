@@ -1,0 +1,199 @@
+﻿<div
+  class="menu-root"
+  [style.--color-primary]="primaryColor()"
+  [style.--color-secondary]="secondaryColor()"
+>
+  @if (loading()) {
+    <div class="state-fullscreen" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Cargando menú...</p>
+    </div>
+  } @else if (error()) {
+    <div class="state-fullscreen" role="alert">
+      <p class="error-message">{{ error() }}</p>
+      <div class="state-actions">
+        @if (!notAvailable()) {
+          <button type="button" class="primary-button" (click)="loadMenu()">Reintentar</button>
+        }
+      </div>
+    </div>
+  } @else if (menuData(); as data) {
+    @if (table(); as table) {
+      <app-table-bar [name]="table.name" />
+    }
+
+    <!-- ====== HERO HEADER ====== -->
+    <header class="business-header">
+      <div
+        class="hero"
+        [class.hero--with-cover]="!!data.business.coverImageUrl"
+      >
+        @if (data.business.coverImageUrl) {
+          <img
+            class="hero__cover"
+            [src]="data.business.coverImageUrl"
+            [alt]="data.business.name + ' portada'"
+          />
+          <div class="hero__overlay" aria-hidden="true"></div>
+        }
+
+        <div class="hero__content inner">
+          @if (data.business.logoUrl) {
+            <img
+              class="hero__logo"
+              [src]="data.business.logoUrl"
+              [alt]="data.business.name + ' logo'"
+            />
+          }
+          <div class="hero__text">
+            <h1 class="hero__name">{{ data.business.name }}</h1>
+            @if (data.business.description) {
+              <p class="hero__description">{{ data.business.description }}</p>
+            }
+            @if (data.business.address) {
+              <p class="hero__address">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                  <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+                {{ data.business.address }}
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====== MAIN CONTENT ====== -->
+    <main class="menu-body inner" id="main-content">
+
+      @if (data.categories.length === 0) {
+        <p class="category__empty">
+          Este menú todavía no tiene productos.
+        </p>
+      }
+
+      <!-- FEATURED -->
+      @if (featuredItems().length > 0) {
+        <section class="category-block featured-block" aria-labelledby="featured-heading">
+          <div class="category-block__header">
+            <span class="category-block__badge featured-badge" aria-hidden="true">&#11088;</span>
+            <h2 class="category-block__title" id="featured-heading">Destacados</h2>
+          </div>
+          <ul class="items-list" role="list">
+            @for (item of featuredItems(); track item.id) {
+              <li
+                class="item-row"
+                tabindex="0"
+                role="link"
+                [class.item-row--unavailable]="!item.available"
+                [class.item-row--featured]="item.featured"
+                (click)="goToItem(item.id)"
+                (keydown.enter)="goToItem(item.id)"
+                (keydown.space)="goToItem(item.id); $event.preventDefault()"
+              >
+                @if (hasVisibleImage(item)) {
+                  <div class="item-row__image-wrapper">
+                    <img
+                      class="item-row__image"
+                      [src]="item.imageUrl"
+                      [alt]="item.name"
+                      (error)="markImageAsFailed(item.id)"
+                    />
+                  </div>
+                } @else {
+                  <div class="item-row__image-wrapper">
+                    <div class="item-row__placeholder" aria-hidden="true">{{ item.name.charAt(0) }}</div>
+                  </div>
+                }
+                <div class="item-row__body">
+                  <div class="item-row__title-line">
+                    <h3 class="item-row__name">{{ item.name }}</h3>
+                    @if (item.featured) {
+                      <span class="item-row__featured-indicator" aria-hidden="true"></span>
+                    }
+                  </div>
+                  @if (item.description) {
+                    <p class="item-row__description">{{ item.description }}</p>
+                  }
+                  <div class="item-row__footer">
+                    <app-item-price [item]="item" />
+                    @if (!item.available) {
+                      <span class="item-row__badge" role="status">No disponible</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- CATEGORIES -->
+      @for (category of data.categories; track category.id) {
+        <section class="category-block" [attr.aria-labelledby]="'cat-' + category.id">
+          <div class="category-block__header">
+            <h2 class="category-block__title" [id]="'cat-' + category.id">{{ category.name }}</h2>
+          </div>
+          @if (category.description) {
+            <p class="category__description">{{ category.description }}</p>
+          }
+
+          <ul class="items-list" role="list">
+            @for (item of category.items; track item.id) {
+              <li
+                class="item-row"
+                tabindex="0"
+                role="link"
+                [class.item-row--unavailable]="!item.available"
+                [class.item-row--featured]="item.featured"
+                (click)="goToItem(item.id)"
+                (keydown.enter)="goToItem(item.id)"
+                (keydown.space)="goToItem(item.id); $event.preventDefault()"
+              >
+                @if (hasVisibleImage(item)) {
+                  <div class="item-row__image-wrapper">
+                    <img
+                      class="item-row__image"
+                      [src]="item.imageUrl"
+                      [alt]="item.name"
+                      (error)="markImageAsFailed(item.id)"
+                    />
+                  </div>
+                } @else {
+                  <div class="item-row__image-wrapper">
+                    <div class="item-row__placeholder" aria-hidden="true">{{ item.name.charAt(0) }}</div>
+                  </div>
+                }
+                <div class="item-row__body">
+                  <div class="item-row__title-line">
+                    <h3 class="item-row__name">{{ item.name }}</h3>
+                    @if (item.featured) {
+                      <span class="item-row__featured-indicator" aria-hidden="true"></span>
+                    }
+                  </div>
+                  @if (item.description) {
+                    <p class="item-row__description">{{ item.description }}</p>
+                  }
+                  <div class="item-row__footer">
+                    <app-item-price [item]="item" />
+                    @if (!item.available) {
+                      <span class="item-row__badge" role="status">No disponible</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+    </main>
+
+    <!-- ====== FOOTER ====== -->
+    <footer class="menu-footer">
+      <p>Creado con <span class="footer__brand">Localia</span></p>
+    </footer>
+
+  }
+</div>

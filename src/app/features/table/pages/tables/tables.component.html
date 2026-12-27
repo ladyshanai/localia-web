@@ -1,0 +1,183 @@
+<section class="tables-page">
+  <header class="page-header">
+    <div>
+      <h1>Mesas y QR</h1>
+      <p>Cada mesa tiene su propio QR. Quien lo escanea ve el menú con el nombre de su mesa.</p>
+    </div>
+    @if (tables().length > 0) {
+      <a class="primary-button" [routerLink]="['/business', businessId, 'tables', 'print']">
+        Imprimir todos
+      </a>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="panel state">Cargando mesas...</div>
+  } @else if (loadError()) {
+    <div class="panel state">
+      <p>No pudimos cargar las mesas.</p>
+      <button type="button" class="secondary-button" (click)="loadTables()">Reintentar</button>
+    </div>
+  } @else {
+    @if (testUrl) {
+      <p class="notice notice--warning">
+        Versión de prueba: estos QR abren {{ testUrl }}. No los imprimas para usarlos en el local.
+      </p>
+    }
+    @if (!published()) {
+      <p class="notice notice--warning">
+        Tu negocio no está publicado: al escanear un QR, el menú va a figurar como no disponible.
+      </p>
+    }
+
+    <div class="panel add-panel">
+      @if (several()) {
+        <form class="add-form" [formGroup]="severalForm" (ngSubmit)="addSeveral()">
+          <div class="field field--name">
+            <label for="prefix">Nombre</label>
+            <input id="prefix" formControlName="prefix" maxlength="50" autocomplete="off" />
+          </div>
+          <div class="field field--number">
+            <label for="from">Desde</label>
+            <input id="from" type="number" min="1" max="9999" formControlName="from" />
+          </div>
+          <div class="field field--number">
+            <label for="to">Hasta</label>
+            <input id="to" type="number" min="1" max="9999" formControlName="to" />
+          </div>
+          <button type="submit" class="primary-button" [disabled]="saving()">Agregar</button>
+        </form>
+      } @else {
+        <form class="add-form" [formGroup]="oneForm" (ngSubmit)="addOne()">
+          <div class="field field--name">
+            <label for="name">Nombre de la mesa</label>
+            <input
+              id="name"
+              formControlName="name"
+              maxlength="60"
+              autocomplete="off"
+              placeholder="Mesa 1, Barra, Patio 3..."
+            />
+            @if (oneForm.controls.name.touched && oneForm.controls.name.invalid) {
+              <span class="field-error">Ingresá un nombre.</span>
+            }
+          </div>
+          <button type="submit" class="primary-button" [disabled]="saving()">Agregar</button>
+        </form>
+      }
+      <button type="button" class="text-button" (click)="several.set(!several())">
+        {{ several() ? 'Agregar una sola' : 'Agregar varias numeradas' }}
+      </button>
+    </div>
+
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+    @if (actionError()) {
+      <p class="notice notice--error" role="alert">{{ actionError() }}</p>
+    }
+
+    @if (tables().length === 0) {
+      <div class="panel state">Todavía no cargaste mesas.</div>
+    } @else {
+      <ul class="panel table-list">
+        @for (table of tables(); track table.id) {
+          <li>
+            @if (renaming()?.id === table.id) {
+              <form class="rename-form" [formGroup]="renameForm" (ngSubmit)="rename(table)">
+                <input
+                  formControlName="name"
+                  maxlength="60"
+                  autocomplete="off"
+                  [attr.aria-label]="'Nuevo nombre de ' + table.name"
+                />
+                <button type="submit" class="primary-button" [disabled]="saving() || renameForm.invalid">
+                  Guardar
+                </button>
+                <button type="button" class="text-button" (click)="renaming.set(null)">Cancelar</button>
+              </form>
+            } @else {
+              <strong class="table-name">{{ table.name }}</strong>
+              <div class="actions">
+                <a
+                  class="text-button"
+                  [href]="tableUrl(table)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="'Ver el menú de ' + table.name"
+                >
+                  Ver menú
+                </a>
+                <button
+                  type="button"
+                  class="text-button"
+                  [attr.aria-label]="'Descargar el QR de ' + table.name"
+                  (click)="downloadQr(table)"
+                >
+                  Descargar QR
+                </button>
+                <a
+                  class="text-button"
+                  [routerLink]="['/business', businessId, 'tables', 'print']"
+                  [queryParams]="{ table: table.id }"
+                  [attr.aria-label]="'Imprimir el QR de ' + table.name"
+                >
+                  Imprimir
+                </a>
+                <button
+                  type="button"
+                  class="text-button"
+                  [attr.aria-label]="'Renombrar ' + table.name"
+                  (click)="startRenaming(table)"
+                >
+                  Renombrar
+                </button>
+                <button
+                  type="button"
+                  class="text-button"
+                  [attr.aria-label]="'Cambiar el QR de ' + table.name"
+                  (click)="pendingRenewal.set(table)"
+                >
+                  Cambiar QR
+                </button>
+                <button
+                  type="button"
+                  class="text-button text-button--danger"
+                  [attr.aria-label]="'Eliminar ' + table.name"
+                  (click)="pendingRemoval.set(table)"
+                >
+                  Eliminar
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+@if (pendingRenewal(); as table) {
+  <app-confirm-dialog
+    title="Cambiar QR"
+    [message]="'El QR actual de ' + table.name + ' va a dejar de funcionar.'"
+    clarification="Vas a tener que imprimir el nuevo y ponerlo en la mesa."
+    confirmText="Cambiar QR"
+    loadingText="Cambiando..."
+    [loading]="saving()"
+    (confirm)="renewCode(table)"
+    (cancel)="pendingRenewal.set(null)"
+  />
+}
+
+@if (pendingRemoval(); as table) {
+  <app-confirm-dialog
+    title="Eliminar mesa"
+    [message]="'¿Seguro que querés eliminar ' + table.name + '?'"
+    clarification="Su QR impreso va a dejar de funcionar."
+    confirmText="Eliminar"
+    [loading]="saving()"
+    (confirm)="remove(table)"
+    (cancel)="pendingRemoval.set(null)"
+  />
+}

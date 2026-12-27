@@ -4,12 +4,6 @@
     <div class="category-header-main">
       <div class="category-title-row">
         <h3 class="category-name">{{ category().name }}</h3>
-
-        @if (category().active) {
-          <span class="status active">Activa</span>
-        } @else {
-          <span class="status inactive">Inactiva</span>
-        }
       </div>
 
       @if (category().description) {
@@ -17,23 +11,37 @@
       }
     </div>
 
-    <button
-      type="button"
-      class="secondary-button category-edit-btn"
-      [attr.aria-label]="'Editar categoría ' + category().name"
-      (click)="onEditCategory()"
-    >
-      Editar categoría
-    </button>
+    @if (isOwner()) {
+      <div class="category-actions">
+        <button
+          type="button"
+          class="secondary-button category-edit-btn"
+          [attr.aria-label]="'Editar categoría ' + category().name"
+          (click)="onEditCategory()"
+        >
+          Editar categoría
+        </button>
+        <button
+          type="button"
+          class="delete-button"
+          [attr.aria-label]="'Eliminar categoría ' + category().name"
+          (click)="openCategoryDeleteDialog()"
+        >
+          Eliminar
+        </button>
+      </div>
+    }
   </div>
 
   <div class="items-area">
 
-    <div class="items-toolbar">
-      <button type="button" class="add-item-button" (click)="goToCreateItem()">
-        + Agregar producto o servicio
-      </button>
-    </div>
+    @if (isOwner()) {
+      <div class="items-toolbar">
+        <button type="button" class="add-item-button" (click)="goToCreateItem()">
+          + Agregar producto
+        </button>
+      </div>
+    }
 
     @if (loading()) {
 
@@ -64,6 +72,14 @@
                     <p class="item-description">{{ item.description }}</p>
                   }
 
+                  @if (item.optionGroups.length > 0) {
+                    <p class="item-options">
+                      @for (group of item.optionGroups; track group.id) {
+                        <span class="item-option-group">{{ group.name }} ({{ group.options.length }})</span>
+                      }
+                    </p>
+                  }
+
                   @if (item.unit?.trim(); as unit) {
                     <p class="item-unit">Por {{ unit }}</p>
                   }
@@ -72,14 +88,14 @@
                 <div class="item-pricing">
                   @if (item.promotionalPrice != null) {
                     <span class="price-original">
-                      {{ item.price | currency: currency() : 'symbol' : '1.2-2' }}
+                      {{ item.price | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
                     </span>
                     <span class="price-promo">
-                      {{ item.promotionalPrice | currency: currency() : 'symbol' : '1.2-2' }}
+                      {{ item.promotionalPrice | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
                     </span>
                   } @else {
                     <span class="price-regular">
-                      {{ item.price | currency: currency() : 'symbol' : '1.2-2' }}
+                      {{ item.price | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
                     </span>
                   }
                 </div>
@@ -114,42 +130,46 @@
                   </span>
                 </label>
 
-                <button
-                  type="button"
-                  class="featured-action"
-                  [class.featured-action--active]="item.featured"
-                  [disabled]="isFeaturedLoading(item.id)"
-                  [attr.aria-label]="
-                    (item.featured ? 'Quitar destacado: ' : 'Destacar: ') + item.name
-                  "
-                  (click)="toggleFeatured(item)"
-                >
-                  @if (isFeaturedLoading(item.id)) {
-                    Actualizando...
-                  } @else if (item.featured) {
-                    ★ Destacado
-                  } @else {
-                    ☆ Destacar
-                  }
-                </button>
+                @if (isOwner()) {
+                  <button
+                    type="button"
+                    class="featured-action"
+                    [class.featured-action--active]="item.featured"
+                    [disabled]="isFeaturedLoading(item.id)"
+                    [attr.aria-label]="
+                      (item.featured ? 'Quitar destacado: ' : 'Destacar: ') + item.name
+                    "
+                    (click)="toggleFeatured(item)"
+                  >
+                    @if (isFeaturedLoading(item.id)) {
+                      Actualizando...
+                    } @else if (item.featured) {
+                      ★ Destacado
+                    } @else {
+                      ☆ Destacar
+                    }
+                  </button>
+                }
 
-                <div class="item-actions">
-                  <button
-                    type="button"
-                    class="secondary-button"
-                    (click)="goToEditItem(item.id)"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    class="delete-button"
-                    [attr.aria-label]="'Eliminar ' + item.name"
-                    (click)="openDeleteDialog(item)"
-                  >
-                    Eliminar
-                  </button>
-                </div>
+                @if (isOwner()) {
+                  <div class="item-actions">
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      (click)="goToEditItem(item.id)"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="delete-button"
+                      [attr.aria-label]="'Eliminar ' + item.name"
+                      (click)="openDeleteDialog(item)"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                }
               </div>
 
             </li>
@@ -159,7 +179,7 @@
       } @else {
 
         <div class="empty-items">
-          <p class="empty-items-text">Esta categoría todavía no tiene productos o servicios.</p>
+          <p class="empty-items-text">Esta categoría todavía no tiene productos.</p>
         </div>
 
       }
@@ -172,9 +192,9 @@
 
 @if (pendingDeleteItem()) {
   <app-confirm-dialog
-    title="Eliminar producto o servicio"
+    title="Eliminar producto"
     [message]="'¿Seguro que querés eliminar &quot;' + pendingDeleteItem()!.name + '&quot;?'"
-    clarification="Este producto o servicio dejará de mostrarse en el catálogo."
+    clarification="Este producto dejará de mostrarse en el menú."
     confirmText="Eliminar"
     cancelText="Cancelar"
     [loading]="deleteLoading()"
@@ -193,4 +213,21 @@
 
 @if (featuredError()) {
   <p class="delete-error" role="alert">{{ featuredError() }}</p>
+}
+
+@if (confirmingCategoryDelete()) {
+  <app-confirm-dialog
+    title="Eliminar categoría"
+    [message]="'¿Seguro que querés eliminar &quot;' + category().name + '&quot;?'"
+    clarification="La categoría y todos sus productos dejarán de mostrarse en el menú."
+    confirmText="Eliminar"
+    cancelText="Cancelar"
+    [loading]="categoryDeleteLoading()"
+    (confirm)="confirmCategoryDelete()"
+    (cancel)="cancelCategoryDelete()"
+  />
+
+  @if (categoryDeleteError()) {
+    <p class="delete-error" role="alert">{{ categoryDeleteError() }}</p>
+  }
 }

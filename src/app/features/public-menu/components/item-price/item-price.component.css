@@ -1,0 +1,28 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 1rem;
+}
+
+.current {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.promo {
+  color: var(--color-promo);
+}
+
+.original {
+  color: #9ca3af;
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+.from,
+.unit {
+  color: #6b7280;
+  font-size: max(0.8rem, 0.58em);
+  font-weight: 600;
+}

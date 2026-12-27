@@ -136,23 +136,25 @@
         Dashboard
       </a>
 
-      <button
-        type="button"
-        class="nav-item"
-        [class.active]="isBusinessSection()"
-        [disabled]="selectedBusinessId() === null || businesses().length === 0"
-        (click)="goToBusiness()"
-      >
-        <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 10h18" />
-            <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
-            <path d="M6 10v9h12v-9" />
-            <path d="M9 14h6" />
-          </svg>
-        </span>
-        Mi negocio
-      </button>
+      @if (isOwner()) {
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="isBusinessSection()"
+          [disabled]="selectedBusinessId() === null || businesses().length === 0"
+          (click)="goToBusiness()"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10h18" />
+              <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+              <path d="M6 10v9h12v-9" />
+              <path d="M9 14h6" />
+            </svg>
+          </span>
+          Mi negocio
+        </button>
+      }
 
       <a
         class="nav-item"
@@ -172,9 +174,9 @@
       <button
         type="button"
         class="nav-item"
-        [class.active]="isCatalogsSection()"
+        [class.active]="isMenuSection()"
         [disabled]="selectedBusinessId() === null || businesses().length === 0"
-        (click)="goToCatalogs()"
+        (click)="goToMenu()"
       >
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
@@ -186,23 +188,45 @@
             <circle cx="4.5" cy="18" r="0.8" />
           </svg>
         </span>
-        Catálogos
+        Menú
       </button>
 
-      <button
-        type="button"
-        class="nav-item is-disabled"
-        disabled
-        aria-disabled="true"
-      >
-        <span class="nav-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1 1 0 0 0 .2 1.1l.1.1a1 1 0 0 1 0 1.4l-1.1 1.1a1 1 0 0 1-1.4 0l-.1-.1a1 1 0 0 0-1.1-.2 1 1 0 0 0-.6.9v.2a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V20a1 1 0 0 0-.6-.9 1 1 0 0 0-1.1.2l-.1.1a1 1 0 0 1-1.4 0l-1.1-1.1a1 1 0 0 1 0-1.4l.1-.1a1 1 0 0 0 .2-1.1 1 1 0 0 0-.9-.6H4.9a1 1 0 0 1-1-1v-1.6a1 1 0 0 1 1-1H5a1 1 0 0 0 .9-.6 1 1 0 0 0-.2-1.1l-.1-.1a1 1 0 0 1 0-1.4L6.7 5a1 1 0 0 1 1.4 0l.1.1a1 1 0 0 0 1.1.2 1 1 0 0 0 .6-.9V4.2a1 1 0 0 1 1-1h1.6a1 1 0 0 1 1 1v.2a1 1 0 0 0 .6.9 1 1 0 0 0 1.1-.2l.1-.1a1 1 0 0 1 1.4 0l1.1 1.1a1 1 0 0 1 0 1.4l-.1.1a1 1 0 0 0-.2 1.1 1 1 0 0 0 .9.6h.2a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-.2a1 1 0 0 0-.9.6Z" />
-          </svg>
-        </span>
-        Configuración
-      </button>
+      @if (isOwner()) {
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="isTablesSection()"
+          (click)="goToTables()"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 4h6v6H4z" />
+              <path d="M14 4h6v6h-6z" />
+              <path d="M4 14h6v6H4z" />
+              <path d="M14 14h2v2" />
+              <path d="M20 14v6h-6" />
+            </svg>
+          </span>
+          Mesas y QR
+        </button>
+
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="isTeamSection()"
+          (click)="goToTeam()"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="9" cy="8" r="3" />
+              <path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+              <path d="M16 5.5a3 3 0 0 1 0 5" />
+              <path d="M18 13.8c1.8.9 3 2.9 3 5.2" />
+            </svg>
+          </span>
+          Equipo
+        </button>
+      }
     </nav>
 
     <div class="sidebar-footer">

@@ -1,0 +1,92 @@
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--localia-border);
+  background: white;
+}
+
+.toolbar p {
+  margin: 0;
+  color: var(--localia-text-muted);
+  font-size: 14px;
+}
+
+.toolbar a {
+  text-decoration: none;
+}
+
+.state {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 90mm));
+  justify-content: center;
+  margin: 20px auto;
+  max-width: 190mm;
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 90mm;
+  padding: 4mm;
+  overflow: hidden;
+  border: 1px dashed #aaa;
+  background: white;
+  color: black;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.ticket img {
+  width: 52mm;
+  height: 52mm;
+}
+
+.ticket p,
+.ticket h1 {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ticket h1 {
+  font-size: 18pt;
+  line-height: 1.1;
+}
+
+.business {
+  font-size: 12pt;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hint {
+  font-size: 10pt;
+}
+
+@media print {
+  .toolbar {
+    display: none;
+  }
+
+  .sheet {
+    grid-template-columns: repeat(2, 90mm);
+    margin: 0;
+  }
+}

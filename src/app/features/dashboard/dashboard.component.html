@@ -35,8 +35,8 @@
           </svg>
         </div>
         <div class="step-content">
-          <h3>Cargá tus productos o servicios</h3>
-          <p>Organizalos en catálogos y categorías.</p>
+          <h3>Cargá tu menú</h3>
+          <p>Organizá tus productos en categorías, con variantes y extras.</p>
         </div>
       </article>
 
@@ -52,7 +52,7 @@
           </svg>
         </div>
         <div class="step-content">
-          <h3>Compartí tu catálogo</h3>
+          <h3>Compartí tu menú</h3>
           <p>Usá tu enlace público o código QR y llegá a más clientes.</p>
         </div>
       </article>
@@ -84,7 +84,7 @@
         <div class="empty-icon">+</div>
         <h3>Creá tu primer negocio</h3>
         <p>
-          Configurá la información de tu negocio para comenzar a crear catálogos y compartir tus productos y precios.
+          Configurá la información de tu negocio para empezar a cargar tu menú.
         </p>
         <button type="button" class="primary-button" (click)="goToCreateBusiness()">
           + Crear negocio
@@ -115,9 +115,9 @@
                   <p class="business-description">{{ card.business.description }}</p>
                 }
 
-                @if (card.catalogCount !== null) {
+                @if (card.categoryCount !== null) {
                   <p class="business-summary">
-                    {{ card.catalogCount }} {{ card.catalogCount === 1 ? 'catálogo' : 'catálogos' }}
+                    {{ card.categoryCount }} {{ card.categoryCount === 1 ? 'categoría' : 'categorías' }}
                   </p>
                 }
               </div>
@@ -127,9 +127,9 @@
               <button
                 type="button"
                 class="primary-button business-manage-action"
-                (click)="goToBusinessDetail(card.business.id)"
+                (click)="goToBusiness(card.business)"
               >
-                Administrar negocio
+                {{ card.business.role === 'OWNER' ? 'Administrar negocio' : 'Ver menú' }}
               </button>
 
               @if (canViewPublicBusiness(card.business)) {

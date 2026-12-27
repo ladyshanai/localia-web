@@ -1,12 +1,12 @@
 <section class="create-item-page">
   <div class="form-container">
     <button type="button" class="back-button" (click)="cancel()">
-      ← Volver al catálogo
+      ← Volver al menú
     </button>
 
     <header class="page-header">
-      <h1>Nuevo producto o servicio</h1>
-      <p>Completá los datos del producto o servicio para esta categoría.</p>
+      <h1>Nuevo producto</h1>
+      <p>Completá los datos del producto para esta categoría.</p>
     </header>
 
     <form class="item-form" [formGroup]="form" (ngSubmit)="submit()">
@@ -40,7 +40,7 @@
           id="description"
           rows="3"
           formControlName="description"
-          placeholder="Describí brevemente el producto o servicio."
+          placeholder="Describí brevemente el producto."
         ></textarea>
       </div>
 
@@ -107,6 +107,8 @@
           <span class="field-error">La unidad no puede superar los 50 caracteres.</span>
         }
       </div>
+
+      <app-option-groups-editor [groups]="form.controls.optionGroups" />
 
       <!-- Imagen -->
       <div class="form-group">
@@ -183,7 +185,7 @@
         <button
           type="submit"
           class="primary-button"
-          [disabled]="form.invalid || submitting()"
+          [disabled]="submitting()"
         >
           @if (submitting()) {
             Guardando...

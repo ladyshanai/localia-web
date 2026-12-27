@@ -4,7 +4,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
 import { AuthService } from '../../../features/auth/services/auth.service';
-import { Business } from '../../../features/business/models/business';
 import { BusinessService } from '../../../features/business/services/business.service';
 import { BusinessContextService } from '../../services/business-context.service';
 
@@ -23,7 +22,8 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
 
   protected readonly user = this.authService.getCurrentUser();
   protected readonly selectedBusinessId = this.businessContextService.selectedBusinessId;
-  protected readonly businesses = signal<Business[]>([]);
+  protected readonly businesses = this.businessContextService.businesses;
+  protected readonly isOwner = this.businessContextService.isOwner;
   protected readonly businessesLoading = signal(false);
   protected readonly businessDropdownOpen = signal(false);
   protected readonly mobileMenuOpen = signal(false);
@@ -39,6 +39,7 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.syncBusinessContextFromUrl();
+        this.reloadBusinessesIfUnknown();
         this.closeMobileMenu();
       });
   }
@@ -93,15 +94,14 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
   }
 
   protected getSelectedBusinessName(): string {
-    const id = this.selectedBusinessId();
-    if (id === null) return 'Seleccioná un negocio';
-    const business = this.businesses().find((b) => b.id === id);
-    return business?.name ?? 'Seleccioná un negocio';
+    return this.businessContextService.selectedBusiness()?.name ?? 'Seleccioná un negocio';
   }
 
   protected selectBusiness(businessId: number): void {
     this.businessContextService.setBusinessId(businessId);
-    this.router.navigate(['/business', businessId]);
+    this.router.navigate(
+      this.isOwner() ? ['/business', businessId] : ['/business', businessId, 'menu']
+    );
     this.closeBusinessDropdown();
     this.closeMobileMenu();
   }
@@ -117,24 +117,6 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected onBusinessChange(event: Event): void {
-    const target = event.target as HTMLSelectElement | null;
-    const rawValue = target?.value;
-
-    if (!rawValue) {
-      return;
-    }
-
-    const nextBusinessId = Number(rawValue);
-
-    if (!Number.isInteger(nextBusinessId) || nextBusinessId <= 0) {
-      return;
-    }
-
-    this.businessContextService.setBusinessId(nextBusinessId);
-    this.router.navigate(['/business', nextBusinessId]);
-  }
-
   protected isDashboardSection(): boolean {
     return this.router.url === '/dashboard';
   }
@@ -143,12 +125,16 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
     return /^\/business\/\d+(?:\/edit)?$/.test(this.router.url);
   }
 
-  protected isCatalogsSection(): boolean {
-    return /^\/business\/\d+\/catalogs(?:\/.*)?$/.test(this.router.url);
+  protected isMenuSection(): boolean {
+    return /^\/business\/\d+\/menu(?:\/.*)?$/.test(this.router.url);
   }
 
-  protected isCreateBusinessSection(): boolean {
-    return this.router.url === '/business/create';
+  protected isTablesSection(): boolean {
+    return /^\/business\/\d+\/tables$/.test(this.router.url);
+  }
+
+  protected isTeamSection(): boolean {
+    return /^\/business\/\d+\/team$/.test(this.router.url);
   }
 
   protected getCurrentBusinessId(): number | null {
@@ -163,11 +149,40 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected goToCatalogs(): void {
+  protected goToMenu(): void {
     const id = this.getCurrentBusinessId();
 
     if (id !== null) {
-      this.router.navigate(['/business', id, 'catalogs']);
+      this.router.navigate(['/business', id, 'menu']);
+    }
+  }
+
+  protected goToTables(): void {
+    const id = this.getCurrentBusinessId();
+
+    if (id !== null) {
+      this.router.navigate(['/business', id, 'tables']);
+    }
+  }
+
+  protected goToTeam(): void {
+    const id = this.getCurrentBusinessId();
+
+    if (id !== null) {
+      this.router.navigate(['/business', id, 'team']);
+    }
+  }
+
+  /** Un negocio recién creado todavía no está en la lista del menú. */
+  private reloadBusinessesIfUnknown(): void {
+    const id = this.getBusinessIdFromUrl();
+
+    if (
+      id !== null &&
+      !this.businessesLoading() &&
+      !this.businesses().some((business) => business.id === id)
+    ) {
+      this.loadBusinesses();
     }
   }
 
@@ -219,6 +234,7 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
   protected logout(): void {
     this.authService.logout();
     this.businessContextService.clear();
+    this.businessContextService.businesses.set([]);
     this.router.navigate(['/login']);
   }
 }

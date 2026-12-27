@@ -1,0 +1,194 @@
+:host {
+  display: block;
+}
+
+.team-page {
+  width: min(900px, calc(100% - 60px));
+  margin: 0 auto;
+  padding: 46px 0 80px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.page-header p,
+.hint {
+  color: var(--localia-text-muted);
+  line-height: 1.6;
+}
+
+.page-header p {
+  max-width: 620px;
+  margin: 12px 0 28px;
+}
+
+h2 {
+  margin: 32px 0 12px;
+  font-size: 18px;
+}
+
+.hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.panel {
+  border: 1px solid #e4e7df;
+  border-radius: 18px;
+  background: white;
+}
+
+.state {
+  padding: 38px;
+  text-align: center;
+}
+
+.invite-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px;
+}
+
+.invite-form .primary-button {
+  min-height: 46px;
+  margin-top: 25px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field--email {
+  flex: 1;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+input,
+select {
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #dfe3d9;
+  border-radius: 9px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+input {
+  width: 100%;
+}
+
+input:focus-visible,
+select:focus-visible {
+  border-color: #697936;
+  outline: 2px solid rgba(76, 89, 27, 0.22);
+}
+
+.field-error {
+  color: #a83d3d;
+  font-size: 12px;
+}
+
+.notice {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #edf5e8;
+  color: var(--localia-green-dark);
+  font-size: 14px;
+}
+
+.notice--error {
+  background: #fff2f2;
+  color: #a83d3d;
+}
+
+.people {
+  margin: 0;
+  padding: 0 24px;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.people li + li {
+  border-top: 1px solid #eeeeea;
+}
+
+.person {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.person span {
+  color: var(--localia-text-muted);
+  font-size: 13px;
+}
+
+.badge {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #edf5e8;
+  color: var(--localia-green-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.remove-button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: #a83d3d;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .team-page {
+    width: calc(100% - 32px);
+    padding-top: 25px;
+  }
+
+  .invite-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .invite-form .primary-button {
+    margin-top: 0;
+  }
+
+  .people li {
+    flex-wrap: wrap;
+  }
+
+  .person {
+    flex-basis: 100%;
+  }
+}

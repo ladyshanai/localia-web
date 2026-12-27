@@ -6,12 +6,12 @@ import { catchError, map } from 'rxjs/operators';
 import { Business } from '../business/models/business';
 import { BusinessService } from '../business/services/business.service';
 import { BusinessContextService } from '../../core/services/business-context.service';
-import { CatalogService } from '../catalog/services/catalog.service';
+import { CategoryService } from '../category/services/category.service';
 import { environment } from '../../../environments/environment';
 
 type DashboardBusinessCard = {
   business: Business;
-  catalogCount: number | null;
+  categoryCount: number | null;
 };
 
 @Component({
@@ -21,7 +21,7 @@ type DashboardBusinessCard = {
 })
 export class DashboardComponent implements OnInit {
   private readonly businessService = inject(BusinessService);
-  private readonly catalogService = inject(CatalogService);
+  private readonly categoryService = inject(CategoryService);
   private readonly businessContextService = inject(BusinessContextService);
   private readonly router = inject(Router);
   private readonly syncSelectedBusinessFromBusinesses = effect(() => {
@@ -75,15 +75,15 @@ export class DashboardComponent implements OnInit {
 
         forkJoin(
           businessList.map((business) =>
-            this.catalogService.getCatalogs(business.id).pipe(
-              map((catalogs) => ({
+            this.categoryService.getCategories(business.id).pipe(
+              map((categories) => ({
                 business,
-                catalogCount: catalogs?.length ?? 0,
+                categoryCount: categories?.length ?? 0,
               })),
               catchError(() =>
                 of({
                   business,
-                  catalogCount: null,
+                  categoryCount: null,
                 })
               )
             )
@@ -112,8 +112,12 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  goToBusinessDetail(businessId: number): void {
-    this.router.navigate(['/business', businessId]);
+  goToBusiness(business: Business): void {
+    this.router.navigate(
+      business.role === 'OWNER'
+        ? ['/business', business.id]
+        : ['/business', business.id, 'menu']
+    );
   }
 
   goToCreateBusiness(): void {

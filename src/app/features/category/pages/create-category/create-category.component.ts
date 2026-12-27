@@ -18,7 +18,6 @@ export class CreateCategoryComponent implements OnInit {
   private readonly categoryService = inject(CategoryService);
 
   businessId = 0;
-  catalogId = 0;
 
   readonly submitting = signal(false);
   readonly submitError = signal<string | null>(null);
@@ -31,24 +30,21 @@ export class CreateCategoryComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const businessId = Number(params.get('businessId'));
-      const catalogId = Number(params.get('catalogId'));
 
-      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0) {
+      if (!Number.isInteger(businessId) || businessId <= 0) {
         this.businessId = 0;
-        this.catalogId = 0;
-        this.submitError.set('No pudimos identificar el catálogo.');
+        this.submitError.set('No pudimos identificar el negocio.');
         return;
       }
 
       this.businessId = businessId;
-      this.catalogId = catalogId;
       this.submitError.set(null);
     });
   }
 
   submit(): void {
-    if (!Number.isInteger(this.businessId) || this.businessId <= 0 || !Number.isInteger(this.catalogId) || this.catalogId <= 0) {
-      this.submitError.set('No pudimos identificar el catálogo.');
+    if (!Number.isInteger(this.businessId) || this.businessId <= 0) {
+      this.submitError.set('No pudimos identificar el negocio.');
       return;
     }
 
@@ -68,15 +64,10 @@ export class CreateCategoryComponent implements OnInit {
     const request: CreateCategoryRequest = { name, description };
 
     this.categoryService
-      .createCategory(this.businessId, this.catalogId, request)
+      .createCategory(this.businessId, request)
       .subscribe({
         next: () => {
-          this.router.navigate([
-            '/business',
-            this.businessId,
-            'catalogs',
-            this.catalogId,
-          ]);
+          this.router.navigate(['/business', this.businessId, 'menu']);
         },
         error: (err) => {
           console.error('Error creando categoría:', err);
@@ -89,11 +80,6 @@ export class CreateCategoryComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate([
-      '/business',
-      this.businessId,
-      'catalogs',
-      this.catalogId,
-    ]);
+    this.router.navigate(['/business', this.businessId, 'menu']);
   }
 }

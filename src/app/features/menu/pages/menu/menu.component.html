@@ -1,0 +1,65 @@
+<section class="menu-page">
+  @if (loading()) {
+    <div class="state-card">
+      <p>Cargando menú...</p>
+    </div>
+  } @else if (loadError()) {
+    <div class="state-card error-card">
+      <h3>No pudimos cargar el menú</h3>
+      <p>{{ loadError() }}</p>
+      <button type="button" class="secondary-button" (click)="loadMenu()">Reintentar</button>
+    </div>
+  } @else {
+    <header class="menu-header">
+      <div>
+        <h1>Menú</h1>
+        <p class="menu-description">
+          @if (isOwner()) {
+            Organizá tus productos en categorías. Los clientes los ven en este mismo orden.
+          } @else {
+            Marcá qué productos están disponibles.
+          }
+        </p>
+      </div>
+
+      <div class="menu-actions">
+        @if (publicMenuUrl(); as url) {
+          <a class="secondary-button" [href]="url" target="_blank" rel="noopener noreferrer">
+            Ver como cliente
+          </a>
+        }
+        @if (isOwner() && categories().length > 0) {
+          <button type="button" class="primary-button" (click)="goToCreateCategory()">
+            + Nueva categoría
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (categories().length > 0) {
+      <div class="category-list">
+        @for (category of categories(); track category.id) {
+          <app-category-section
+            [category]="category"
+            [businessId]="businessId()"
+            (editCategory)="goToEditCategory($event)"
+            (categoryDeleted)="removeCategory($event)"
+          />
+        }
+      </div>
+    } @else {
+      <div class="empty-card">
+        <div class="empty-icon" aria-hidden="true">☰</div>
+        <p class="empty-title">Todavía no hay categorías.</p>
+        @if (isOwner()) {
+          <p class="empty-description">
+            Creá la primera, por ejemplo "Pizzas", y después agregale productos.
+          </p>
+          <button type="button" class="primary-button" (click)="goToCreateCategory()">
+            + Crear primera categoría
+          </button>
+        }
+      </div>
+    }
+  }
+</section>

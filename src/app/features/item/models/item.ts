@@ -1,3 +1,5 @@
+import { OptionGroup } from './option-group';
+
 export interface Item {
   id: number;
   categoryId: number;
@@ -11,4 +13,5 @@ export interface Item {
   featured: boolean;
   displayOrder: number;
   active: boolean;
+  optionGroups: OptionGroup[];
 }

@@ -1,0 +1,29 @@
+<div class="toolbar">
+  <a class="secondary-button" [routerLink]="['/business', businessId, 'tables']">Volver</a>
+  @if (tables()?.length) {
+    <p>En una hoja A4 entran 6 QR.</p>
+    <button type="button" class="primary-button" (click)="print()">Imprimir</button>
+  }
+</div>
+
+@if (error()) {
+  <div class="state" role="alert">
+    <p>No pudimos preparar los QR.</p>
+    <button type="button" class="secondary-button" (click)="load()">Reintentar</button>
+  </div>
+} @else if (tables(); as tables) {
+  <main class="sheet">
+    @for (table of tables; track table.id) {
+      <section class="ticket">
+        <p class="business">{{ businessName() }}</p>
+        <img [src]="table.qr" [alt]="'QR de ' + table.name" />
+        <h1>{{ table.name }}</h1>
+        <p class="hint">Escaneá y mirá el menú</p>
+      </section>
+    } @empty {
+      <p class="state">No hay mesas para imprimir.</p>
+    }
+  </main>
+} @else {
+  <p class="state" role="status">Preparando los QR...</p>
+}

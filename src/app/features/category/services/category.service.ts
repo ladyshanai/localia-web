@@ -15,44 +15,44 @@ export class CategoryService {
   private readonly apiUrl = `${environment.apiUrl}/businesses`;
 
   getCategories(
-    businessId: number,
-    catalogId: number
+    businessId: number
   ): Observable<Category[]> {
     return this.http.get<Category[]>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories`
+      `${this.apiUrl}/${businessId}/categories`
     );
   }
 
   getCategory(
     businessId: number,
-    catalogId: number,
     categoryId: number
   ): Observable<Category> {
     return this.http.get<Category>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}`
+      `${this.apiUrl}/${businessId}/categories/${categoryId}`
     );
   }
 
   createCategory(
     businessId: number,
-    catalogId: number,
     request: CreateCategoryRequest
   ): Observable<Category> {
     return this.http.post<Category>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories`,
+      `${this.apiUrl}/${businessId}/categories`,
       request
     );
   }
 
   updateCategory(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     request: UpdateCategoryRequest
   ): Observable<Category> {
     return this.http.put<Category>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}`,
+      `${this.apiUrl}/${businessId}/categories/${categoryId}`,
       request
     );
+  }
+
+  deleteCategory(businessId: number, categoryId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${businessId}/categories/${categoryId}`);
   }
 }

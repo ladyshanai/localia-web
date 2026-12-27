@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { ownerGuard } from './core/guards/owner.guard';
 
 export const routes: Routes = [
   {
@@ -17,17 +18,32 @@ export const routes: Routes = [
     redirectTo: 'dashboard',
   },
   {
-    path: ':businessSlug/catalog/:catalogId/item/:itemId',
+    path: 'mesa/:tableCode',
     loadComponent: () =>
-      import('./features/public-catalog/pages/public-item-detail/public-item-detail.component').then(
+      import('./features/public-menu/pages/public-menu/public-menu.component').then(
+        (component) => component.PublicMenuComponent
+      ),
+  },
+  {
+    path: 'mesa/:tableCode/item/:itemId',
+    loadComponent: () =>
+      import('./features/public-menu/pages/public-item-detail/public-item-detail.component').then(
         (component) => component.PublicItemDetailComponent
       ),
   },
   {
-    path: ':businessSlug/catalog/:catalogId',
+    path: 'business/:businessId/tables/print',
+    canActivate: [authGuard, ownerGuard],
     loadComponent: () =>
-      import('./features/public-catalog/pages/public-catalog/public-catalog.component').then(
-        (component) => component.PublicCatalogComponent
+      import('./features/table/pages/print-tables/print-tables.component').then(
+        (component) => component.PrintTablesComponent
+      ),
+  },
+  {
+    path: ':businessSlug/item/:itemId',
+    loadComponent: () =>
+      import('./features/public-menu/pages/public-item-detail/public-item-detail.component').then(
+        (component) => component.PublicItemDetailComponent
       ),
   },
   {
@@ -54,6 +70,7 @@ export const routes: Routes = [
       },
       {
         path: 'business/:businessId',
+        canActivate: [ownerGuard],
         loadComponent: () =>
           import('./features/business/pages/business-detail/business-detail.component').then(
             (component) => component.BusinessDetailComponent
@@ -61,65 +78,65 @@ export const routes: Routes = [
       },
       {
         path: 'business/:businessId/edit',
+        canActivate: [ownerGuard],
         loadComponent: () =>
           import('./features/business/pages/edit-business/edit-business.component').then(
             (component) => component.EditBusinessComponent
           ),
       },
       {
-        path: 'business/:businessId/catalogs/create',
+        path: 'business/:businessId/team',
+        canActivate: [ownerGuard],
         loadComponent: () =>
-          import('./features/catalog/pages/create-catalog/create-catalog.component').then(
-            (component) => component.CreateCatalogComponent
+          import('./features/team/pages/team/team.component').then(
+            (component) => component.TeamComponent
           ),
       },
       {
-        path: 'business/:businessId/catalogs/:catalogId/edit',
+        path: 'business/:businessId/tables',
+        canActivate: [ownerGuard],
         loadComponent: () =>
-          import('./features/catalog/pages/edit-catalog/edit-catalog.component').then(
-            (component) => component.EditCatalogComponent
+          import('./features/table/pages/tables/tables.component').then(
+            (component) => component.TablesComponent
           ),
       },
       {
-        path: 'business/:businessId/catalogs/:catalogId/categories/create',
+        path: 'business/:businessId/menu/categories/create',
+        canActivate: [ownerGuard],
         loadComponent: () =>
           import('./features/category/pages/create-category/create-category.component').then(
             (component) => component.CreateCategoryComponent
           ),
       },
       {
-        path: 'business/:businessId/catalogs/:catalogId/categories/:categoryId/edit',
+        path: 'business/:businessId/menu/categories/:categoryId/edit',
+        canActivate: [ownerGuard],
         loadComponent: () =>
           import('./features/category/pages/edit-category/edit-category.component').then(
             (component) => component.EditCategoryComponent
           ),
       },
       {
-        path: 'business/:businessId/catalogs/:catalogId/categories/:categoryId/items/create',
+        path: 'business/:businessId/menu/categories/:categoryId/items/create',
+        canActivate: [ownerGuard],
         loadComponent: () =>
           import('./features/item/pages/create-item/create-item.component').then(
             (component) => component.CreateItemComponent
           ),
       },
       {
-        path: 'business/:businessId/catalogs/:catalogId/categories/:categoryId/items/:itemId/edit',
+        path: 'business/:businessId/menu/categories/:categoryId/items/:itemId/edit',
+        canActivate: [ownerGuard],
         loadComponent: () =>
           import('./features/item/pages/edit-item/edit-item.component').then(
             (component) => component.EditItemComponent
           ),
       },
       {
-        path: 'business/:businessId/catalogs/:catalogId',
+        path: 'business/:businessId/menu',
         loadComponent: () =>
-          import('./features/catalog/pages/catalog-detail/catalog-detail.component').then(
-            (component) => component.CatalogDetailComponent
-          ),
-      },
-      {
-        path: 'business/:businessId/catalogs',
-        loadComponent: () =>
-          import('./features/catalog/pages/catalog-list/catalog-list.component').then(
-            (component) => component.CatalogListComponent
+          import('./features/menu/pages/menu/menu.component').then(
+            (component) => component.MenuComponent
           ),
       },
     ],
@@ -127,8 +144,8 @@ export const routes: Routes = [
   {
     path: ':businessSlug',
     loadComponent: () =>
-      import('./features/public-catalog/pages/public-business/public-business.component').then(
-        (component) => component.PublicBusinessComponent
+      import('./features/public-menu/pages/public-menu/public-menu.component').then(
+        (component) => component.PublicMenuComponent
       ),
   },
   {

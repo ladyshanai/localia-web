@@ -1,0 +1,124 @@
+<section class="team-page">
+  <header class="page-header">
+    <h1>Equipo</h1>
+    <p>
+      Los empleados pueden ver el menú y marcar productos como agotados. Los dueños pueden
+      administrar todo el negocio.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <div class="panel state">Cargando equipo...</div>
+  } @else if (loadError()) {
+    <div class="panel state">
+      <p>No pudimos cargar el equipo.</p>
+      <button type="button" class="secondary-button" (click)="loadTeam()">Reintentar</button>
+    </div>
+  } @else if (team(); as team) {
+    <form class="panel invite-form" [formGroup]="form" (ngSubmit)="invite()">
+      <div class="field field--email">
+        <label for="email">Gmail de la persona</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          placeholder="nombre@gmail.com"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field-error">Ingresá un email válido.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="role">Rol</label>
+        <select id="role" formControlName="role">
+          <option value="EMPLOYEE">Empleado</option>
+          <option value="OWNER">Dueño</option>
+        </select>
+      </div>
+
+      <button type="submit" class="primary-button" [disabled]="saving()">Invitar</button>
+    </form>
+
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+    @if (actionError()) {
+      <p class="notice notice--error" role="alert">{{ actionError() }}</p>
+    }
+
+    <h2>Miembros</h2>
+    <ul class="panel people">
+      @for (member of team.members; track member.id) {
+        <li>
+          <div class="person">
+            <strong>{{ member.name }}{{ isCurrentUser(member) ? ' (vos)' : '' }}</strong>
+            <span>{{ member.email }}</span>
+          </div>
+
+          @if (member.primaryOwner) {
+            <span class="badge">Dueño principal</span>
+          } @else {
+            <select
+              #roleSelect
+              [attr.aria-label]="'Rol de ' + member.name"
+              [disabled]="saving()"
+              (change)="changeRole(member, roleSelect)"
+            >
+              <option value="EMPLOYEE" [selected]="member.role === 'EMPLOYEE'">Empleado</option>
+              <option value="OWNER" [selected]="member.role === 'OWNER'">Dueño</option>
+            </select>
+            <button
+              type="button"
+              class="remove-button"
+              [attr.aria-label]="'Quitar a ' + member.name"
+              [disabled]="saving()"
+              (click)="pendingRemoval.set(member)"
+            >
+              Quitar
+            </button>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (team.invitations.length > 0) {
+      <h2>Invitaciones pendientes</h2>
+      <p class="hint">
+        Localia no envía emails: avisales que entren con ese Gmail para activar su acceso.
+      </p>
+      <ul class="panel people">
+        @for (invitation of team.invitations; track invitation.id) {
+          <li>
+            <div class="person">
+              <strong>{{ invitation.email }}</strong>
+              <span>{{ invitation.role === 'OWNER' ? 'Dueño' : 'Empleado' }}</span>
+            </div>
+            <button
+              type="button"
+              class="remove-button"
+              [attr.aria-label]="'Cancelar la invitación de ' + invitation.email"
+              [disabled]="saving()"
+              (click)="cancelInvitation(invitation.id)"
+            >
+              Cancelar
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+@if (pendingRemoval(); as member) {
+  <app-confirm-dialog
+    title="Quitar del equipo"
+    [message]="'¿Seguro que querés quitar a ' + member.name + '?'"
+    clarification="Perderá el acceso a este negocio de inmediato."
+    confirmText="Quitar"
+    [loading]="saving()"
+    (confirm)="confirmRemoval()"
+    (cancel)="pendingRemoval.set(null)"
+  />
+}

@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
+
+import { Business } from '../../features/business/models/business';
 
 @Injectable({
   providedIn: 'root',
@@ -7,6 +9,11 @@ export class BusinessContextService {
   private readonly STORAGE_KEY = 'selected_business_id';
 
   readonly selectedBusinessId = signal<number | null>(null);
+  readonly businesses = signal<Business[]>([]);
+  readonly selectedBusiness = computed(
+    () => this.businesses().find((business) => business.id === this.selectedBusinessId()) ?? null,
+  );
+  readonly isOwner = computed(() => this.selectedBusiness()?.role === 'OWNER');
 
   constructor() {
     this.restoreFromStorage();

@@ -1,0 +1,172 @@
+:host {
+  display: block;
+  margin-bottom: 22px;
+}
+
+.options-editor {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin: 0 0 8px;
+  padding: 0;
+  float: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.help {
+  margin: 0;
+  color: #747a70;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #e4e7df;
+  border-radius: 12px;
+  background: #fafbf8;
+}
+
+.group-header,
+.option {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.group-header .field,
+.option-name {
+  flex: 1;
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dfe3d9;
+  border-radius: 9px;
+  background: white;
+  font: inherit;
+}
+
+.field input:focus {
+  border-color: #697936;
+  outline: none;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option-price {
+  width: 130px;
+}
+
+.option-available {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 11px;
+  font-size: 13px;
+}
+
+.remove-button {
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  color: #a04040;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.add-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.add-button {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px dashed #bfc5b5;
+  border-radius: 8px;
+  background: transparent;
+  color: #4c591b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-button:hover {
+  border-color: #8a9c3a;
+  background: #f4f6ef;
+}
+
+.remove-button:focus-visible,
+.add-button:focus-visible {
+  outline: 2px solid #697936;
+  outline-offset: 3px;
+}
+
+.field-error {
+  color: #a83d3d;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .group {
+    padding: 14px;
+  }
+
+  .option {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e4e7df;
+  }
+
+  .option-name {
+    flex: 1 1 100%;
+  }
+
+  .option-price {
+    flex: 1;
+  }
+}

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import {
   AbstractControl,
+  FormArray,
   FormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
@@ -12,6 +13,12 @@ import { of, switchMap } from 'rxjs';
 
 import { Item } from '../../models/item';
 import { UpdateItemRequest } from '../../models/update-item-request';
+import { OptionGroupsEditorComponent } from '../../components/option-groups-editor/option-groups-editor.component';
+import {
+  OptionGroupForm,
+  createOptionGroupForm,
+  toOptionGroupRequests,
+} from '../../components/option-groups-editor/option-groups-form';
 import { ItemService } from '../../services/item.service';
 
 const promotionalPriceLessThanPrice: ValidatorFn = (
@@ -32,7 +39,7 @@ const promotionalPriceLessThanPrice: ValidatorFn = (
 
 @Component({
   selector: 'app-edit-item',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, OptionGroupsEditorComponent],
   templateUrl: './edit-item.component.html',
   styleUrl: './edit-item.component.css',
 })
@@ -43,7 +50,6 @@ export class EditItemComponent implements OnDestroy, OnInit {
   private readonly itemService = inject(ItemService);
 
   businessId = 0;
-  catalogId = 0;
   categoryId = 0;
   itemId = 0;
 
@@ -75,6 +81,7 @@ export class EditItemComponent implements OnDestroy, OnInit {
         Validators.min(0)
       ),
       unit: this.formBuilder.nonNullable.control('', Validators.maxLength(50)),
+      optionGroups: new FormArray<OptionGroupForm>([]),
     },
     { validators: promotionalPriceLessThanPrice }
   );
@@ -86,13 +93,11 @@ export class EditItemComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const businessId = Number(params.get('businessId'));
-      const catalogId = Number(params.get('catalogId'));
       const categoryId = Number(params.get('categoryId'));
       const itemId = Number(params.get('itemId'));
 
-      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0 || !Number.isInteger(itemId) || itemId <= 0) {
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0 || !Number.isInteger(itemId) || itemId <= 0) {
         this.businessId = 0;
-        this.catalogId = 0;
         this.categoryId = 0;
         this.itemId = 0;
         this.loadError.set('No pudimos identificar el producto.');
@@ -102,7 +107,6 @@ export class EditItemComponent implements OnDestroy, OnInit {
       }
 
       this.businessId = businessId;
-      this.catalogId = catalogId;
       this.categoryId = categoryId;
       this.itemId = itemId;
       this.loadError.set(null);
@@ -110,6 +114,7 @@ export class EditItemComponent implements OnDestroy, OnInit {
       this.submitting.set(false);
       this.clearSelectedImage();
       this.existingImageUrl.set(null);
+      this.form.controls.optionGroups.clear();
       this.form.reset({
         name: '',
         description: '',
@@ -126,7 +131,7 @@ export class EditItemComponent implements OnDestroy, OnInit {
     this.loadError.set(null);
 
     this.itemService
-      .getItem(this.businessId, this.catalogId, this.categoryId, this.itemId)
+      .getItem(this.businessId, this.categoryId, this.itemId)
       .subscribe({
         next: (item) => {
           this.form.patchValue({
@@ -136,6 +141,10 @@ export class EditItemComponent implements OnDestroy, OnInit {
             promotionalPrice: item.promotionalPrice ?? null,
             unit: item.unit ?? '',
           });
+          this.form.controls.optionGroups.clear();
+          item.optionGroups.forEach((group) =>
+            this.form.controls.optionGroups.push(createOptionGroupForm(group))
+          );
           this.form.markAsPristine();
           this.existingImageUrl.set(item.imageUrl ?? null);
           this.loading.set(false);
@@ -152,6 +161,7 @@ export class EditItemComponent implements OnDestroy, OnInit {
     const price = this.form.controls.price.value;
     if (this.form.invalid || price === null) {
       this.form.markAllAsTouched();
+      this.submitError.set('Revisá los campos marcados.');
       return;
     }
 
@@ -167,21 +177,21 @@ export class EditItemComponent implements OnDestroy, OnInit {
 
     const request: UpdateItemRequest = {
       name: name.trim(),
-      ...(description.trim() ? { description: description.trim() } : {}),
+      description: description.trim(),
       price,
       ...(promotionalPrice != null ? { promotionalPrice } : {}),
       unit: unit.trim() || null,
+      optionGroups: toOptionGroupRequests(this.form.controls.optionGroups),
     };
 
     this.itemService
-      .updateItem(this.businessId, this.catalogId, this.categoryId, this.itemId, request)
+      .updateItem(this.businessId, this.categoryId, this.itemId, request)
       .pipe(
         switchMap((item: Item) => {
           const file = this.selectedImageFile();
           return file
             ? this.itemService.uploadImage(
                 this.businessId,
-                this.catalogId,
                 this.categoryId,
                 item.id,
                 file
@@ -191,12 +201,7 @@ export class EditItemComponent implements OnDestroy, OnInit {
       )
       .subscribe({
         next: () => {
-          this.router.navigate([
-            '/business',
-            this.businessId,
-            'catalogs',
-            this.catalogId,
-          ]);
+          this.router.navigate(['/business', this.businessId, 'menu']);
         },
         error: (err) => {
           console.error('Error guardando cambios o imagen:', err);
@@ -257,11 +262,6 @@ export class EditItemComponent implements OnDestroy, OnInit {
   }
 
   cancel(): void {
-    this.router.navigate([
-      '/business',
-      this.businessId,
-      'catalogs',
-      this.catalogId,
-    ]);
+    this.router.navigate(['/business', this.businessId, 'menu']);
   }
 }

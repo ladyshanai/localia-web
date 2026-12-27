@@ -1,3 +1,5 @@
+import { OptionGroupRequest } from './option-group';
+
 export interface CreateItemRequest {
   name: string;
   description?: string;
@@ -5,4 +7,5 @@ export interface CreateItemRequest {
   promotionalPrice?: number;
   unit?: string | null;
   imageUrl?: string;
+  optionGroups?: OptionGroupRequest[];
 }

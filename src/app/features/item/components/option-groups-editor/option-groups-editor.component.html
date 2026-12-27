@@ -1,0 +1,98 @@
+<fieldset class="options-editor">
+  <legend>Variantes y extras (opcional)</legend>
+  <p class="help">
+    Usá una <strong>variante</strong> cuando el cliente tiene que elegir una opción, como el tamaño. Usá
+    <strong>extras</strong> para agregados opcionales, como jamón o morrón.
+  </p>
+
+  @for (group of groups().controls; track group; let g = $index) {
+    <section class="group" [formGroup]="group" [attr.aria-label]="group.value.name || 'Grupo ' + (g + 1)">
+      <div class="group-header">
+        <div class="field">
+          <label [for]="'group-name-' + g">Nombre del grupo *</label>
+          <input
+            [id]="'group-name-' + g"
+            type="text"
+            maxlength="100"
+            formControlName="name"
+            [placeholder]="group.value.minSelections === 0 ? 'Ej: Agregados' : 'Ej: Tamaño'"
+          />
+          @if (group.controls.name.touched && group.controls.name.invalid) {
+            <span class="field-error">Escribí el nombre del grupo.</span>
+          }
+        </div>
+        <button type="button" class="remove-button" (click)="removeGroup(g)">Quitar grupo</button>
+      </div>
+
+      <div class="limits">
+        <div class="field">
+          <label [for]="'group-min-' + g">Mínimo a elegir</label>
+          <input [id]="'group-min-' + g" type="number" min="0" step="1" formControlName="minSelections" placeholder="0" />
+        </div>
+        <div class="field">
+          <label [for]="'group-max-' + g">Máximo a elegir</label>
+          <input [id]="'group-max-' + g" type="number" min="1" step="1" formControlName="maxSelections" placeholder="Todas" />
+        </div>
+      </div>
+
+      @if (group.controls.minSelections.invalid || group.controls.maxSelections.invalid) {
+        <span class="field-error" role="alert">El mínimo y el máximo tienen que ser números enteros, y el máximo al menos 1.</span>
+      } @else if (group.hasError('noOptions')) {
+        <span class="field-error" role="alert">Agregá al menos una opción.</span>
+      } @else if (group.hasError('maxOverOptions')) {
+        <span class="field-error" role="alert">El máximo no puede superar la cantidad de opciones.</span>
+      } @else if (group.hasError('minOverMax')) {
+        <span class="field-error" role="alert">El mínimo no puede superar al máximo.</span>
+      } @else {
+        <span class="help">{{ describeSelection(group) }}</span>
+      }
+
+      <ul class="options" formArrayName="options">
+        @for (option of group.controls.options.controls; track option; let o = $index) {
+          <li class="option" [formGroupName]="o">
+            <div class="field option-name">
+              <label [for]="'option-name-' + g + '-' + o">Opción *</label>
+              <input [id]="'option-name-' + g + '-' + o" type="text" maxlength="100" formControlName="name" />
+              @if (option.controls.name.touched && option.controls.name.invalid) {
+                <span class="field-error">Escribí el nombre.</span>
+              }
+            </div>
+            <div class="field option-price">
+              <label [for]="'option-price-' + g + '-' + o">Suma al precio</label>
+              <input
+                [id]="'option-price-' + g + '-' + o"
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="additionalPrice"
+                placeholder="0"
+              />
+              @if (option.controls.additionalPrice.invalid) {
+                <span class="field-error">No puede ser negativo.</span>
+              }
+            </div>
+            <label class="option-available">
+              <input type="checkbox" formControlName="available" />
+              Disponible
+            </label>
+            <button
+              type="button"
+              class="remove-button"
+              [attr.aria-label]="'Quitar opción ' + (option.value.name || o + 1)"
+              (click)="removeOption(group, o)"
+            >
+              Quitar
+            </button>
+          </li>
+        }
+      </ul>
+
+      <button type="button" class="add-button" (click)="addOption(group)">+ Agregar opción</button>
+    </section>
+  }
+
+  <div class="add-group">
+    <button type="button" class="add-button" (click)="addVariant()">+ Agregar variante</button>
+    <button type="button" class="add-button" (click)="addExtras()">+ Agregar extras</button>
+  </div>
+</fieldset>

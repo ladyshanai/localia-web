@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import {
   AbstractControl,
+  FormArray,
   FormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
@@ -11,6 +12,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { of, switchMap } from 'rxjs';
 
 import { CreateItemRequest } from '../../models/create-item-request';
+import { OptionGroupsEditorComponent } from '../../components/option-groups-editor/option-groups-editor.component';
+import {
+  OptionGroupForm,
+  toOptionGroupRequests,
+} from '../../components/option-groups-editor/option-groups-form';
 import { ItemService } from '../../services/item.service';
 
 const promotionalPriceLessThanPrice: ValidatorFn = (
@@ -26,7 +32,7 @@ const promotionalPriceLessThanPrice: ValidatorFn = (
 
 @Component({
   selector: 'app-create-item',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, OptionGroupsEditorComponent],
   templateUrl: './create-item.component.html',
   styleUrl: './create-item.component.css',
 })
@@ -37,7 +43,6 @@ export class CreateItemComponent implements OnDestroy, OnInit {
   private readonly itemService = inject(ItemService);
 
   businessId = 0;
-  catalogId = 0;
   categoryId = 0;
 
   readonly submitting = signal(false);
@@ -53,6 +58,7 @@ export class CreateItemComponent implements OnDestroy, OnInit {
       price: [null as unknown as number, [Validators.required, Validators.min(0)]],
       promotionalPrice: [null as unknown as number, Validators.min(0)],
       unit: ['', Validators.maxLength(50)],
+      optionGroups: new FormArray<OptionGroupForm>([]),
     },
     { validators: promotionalPriceLessThanPrice }
   );
@@ -64,32 +70,30 @@ export class CreateItemComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const businessId = Number(params.get('businessId'));
-      const catalogId = Number(params.get('catalogId'));
       const categoryId = Number(params.get('categoryId'));
 
-      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0) {
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0) {
         this.businessId = 0;
-        this.catalogId = 0;
         this.categoryId = 0;
         this.submitError.set('No pudimos identificar la categoría.');
         return;
       }
 
       this.businessId = businessId;
-      this.catalogId = catalogId;
       this.categoryId = categoryId;
       this.submitError.set(null);
     });
   }
 
   submit(): void {
-    if (!Number.isInteger(this.businessId) || this.businessId <= 0 || !Number.isInteger(this.catalogId) || this.catalogId <= 0 || !Number.isInteger(this.categoryId) || this.categoryId <= 0) {
+    if (!Number.isInteger(this.businessId) || this.businessId <= 0 || !Number.isInteger(this.categoryId) || this.categoryId <= 0) {
       this.submitError.set('No pudimos identificar la categoría.');
       return;
     }
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.submitError.set('Revisá los campos marcados.');
       return;
     }
 
@@ -109,17 +113,17 @@ export class CreateItemComponent implements OnDestroy, OnInit {
       price,
       ...(promotionalPrice != null ? { promotionalPrice } : {}),
       unit: unit.trim() || null,
+      optionGroups: toOptionGroupRequests(this.form.controls.optionGroups),
     };
 
     this.itemService
-      .createItem(this.businessId, this.catalogId, this.categoryId, request)
+      .createItem(this.businessId, this.categoryId, request)
       .pipe(
         switchMap((item) => {
           const file = this.selectedImageFile();
           return file
             ? this.itemService.uploadImage(
                 this.businessId,
-                this.catalogId,
                 this.categoryId,
                 item.id,
                 file
@@ -129,12 +133,7 @@ export class CreateItemComponent implements OnDestroy, OnInit {
       )
       .subscribe({
         next: () => {
-          this.router.navigate([
-            '/business',
-            this.businessId,
-            'catalogs',
-            this.catalogId,
-          ]);
+          this.router.navigate(['/business', this.businessId, 'menu']);
         },
         error: (err) => {
           console.error('Error guardando producto o imagen:', err);
@@ -195,11 +194,6 @@ export class CreateItemComponent implements OnDestroy, OnInit {
   }
 
   cancel(): void {
-    this.router.navigate([
-      '/business',
-      this.businessId,
-      'catalogs',
-      this.catalogId,
-    ]);
+    this.router.navigate(['/business', this.businessId, 'menu']);
   }
 }

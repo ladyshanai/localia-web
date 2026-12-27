@@ -192,74 +192,21 @@
       </div>
     </section>
 
-    <section class="catalogs-section">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">Catálogos</h2>
-
-          @if (hasCatalogs()) {
-            <p class="catalog-count">
-              {{ catalogCount() }} {{ catalogCount() === 1 ? 'catálogo' : 'catálogos' }}
-            </p>
+    <section class="menu-section">
+      <div>
+        <h2 class="section-title">Menú</h2>
+        <p class="menu-summary">
+          @if (categoryCount() === 0) {
+            Todavía no cargaste categorías ni productos.
+          } @else {
+            {{ categoryCount() }} {{ categoryCount() === 1 ? 'categoría' : 'categorías' }}
           }
-        </div>
-
-        <button type="button" class="primary-button" (click)="goToCreateCatalog()">
-          + Nuevo catálogo
-        </button>
+        </p>
       </div>
 
-      @if (!hasCatalogs()) {
-
-        <div class="empty-card">
-          <p class="empty-title">Todavía no creaste ningún catálogo.</p>
-          <p class="empty-description">
-            Creá tu primer catálogo para empezar a organizar productos, servicios y precios.
-          </p>
-          <button type="button" class="primary-button" (click)="goToCreateCatalog()">
-            + Crear catálogo
-          </button>
-        </div>
-
-      } @else {
-
-        <div class="catalog-list">
-
-          @for (catalog of catalogs(); track catalog.id) {
-            <article class="catalog-card">
-              <div class="catalog-card-header">
-                <h3>{{ catalog.name }}</h3>
-
-                @if (catalog.active) {
-                  <span class="status published">Activo</span>
-                } @else {
-                  <span class="status draft">Inactivo</span>
-                }
-              </div>
-
-              @if (catalog.description) {
-                <p class="catalog-description">{{ catalog.description }}</p>
-              }
-
-              <p class="catalog-currency">{{ catalog.currency }}</p>
-
-              <button
-                type="button"
-                class="primary-button"
-                (click)="goToCatalog(catalog.id)"
-              >
-                Administrar catálogo
-              </button>
-            </article>
-          }
-
-        </div>
-
-        <button type="button" class="link-button" (click)="goToCatalogList()">
-          Ver todos los catálogos →
-        </button>
-
-      }
+      <button type="button" class="primary-button" (click)="goToMenu()">
+        {{ categoryCount() === 0 ? 'Cargar menú' : 'Administrar menú' }}
+      </button>
     </section>
 
   }
@@ -269,7 +216,7 @@
 @if (showUnpublishDialog()) {
   <app-confirm-dialog
     title="Despublicar negocio"
-    message="Tu página pública dejará de estar disponible. Tus catálogos y productos no se eliminarán."
+    message="Tu página pública dejará de estar disponible. Tu menú y tus productos no se eliminarán."
     confirmText="Despublicar"
     [loading]="publicationLoading()"
     (confirm)="unpublishBusiness()"

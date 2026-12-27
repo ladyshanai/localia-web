@@ -18,40 +18,36 @@ export class ItemService {
 
   getItems(
     businessId: number,
-    catalogId: number,
     categoryId: number
   ): Observable<Item[]> {
     return this.http.get<Item[]>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items`
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items`
     );
   }
 
   getItem(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     itemId: number
   ): Observable<Item> {
     return this.http.get<Item>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items/${itemId}`
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items/${itemId}`
     );
   }
 
   createItem(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     request: CreateItemRequest
   ): Observable<Item> {
     return this.http.post<Item>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items`,
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items`,
       request
     );
   }
 
   uploadImage(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     itemId: number,
     file: File
@@ -60,60 +56,56 @@ export class ItemService {
     formData.append('file', file);
 
     return this.http.post<Item>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items/${itemId}/image`,
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items/${itemId}/image`,
       formData
     );
   }
 
   updateItem(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     itemId: number,
     request: UpdateItemRequest
   ): Observable<Item> {
     return this.http.put<Item>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items/${itemId}`,
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items/${itemId}`,
       request
     );
   }
 
   updateAvailability(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     itemId: number,
     available: boolean
   ): Observable<Item> {
     const body: UpdateItemAvailabilityRequest = { available };
     return this.http.patch<Item>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items/${itemId}/availability`,
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items/${itemId}/availability`,
       body
     );
   }
 
   updateFeatured(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     itemId: number,
     featured: boolean
   ): Observable<Item> {
     const body: UpdateItemFeaturedRequest = { featured };
     return this.http.patch<Item>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items/${itemId}/featured`,
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items/${itemId}/featured`,
       body
     );
   }
 
   deleteItem(
     businessId: number,
-    catalogId: number,
     categoryId: number,
     itemId: number
   ): Observable<void> {
     return this.http.delete<void>(
-      `${this.apiUrl}/${businessId}/catalogs/${catalogId}/categories/${categoryId}/items/${itemId}`
+      `${this.apiUrl}/${businessId}/categories/${categoryId}/items/${itemId}`
     );
   }
 }

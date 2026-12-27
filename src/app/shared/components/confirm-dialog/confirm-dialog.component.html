@@ -36,7 +36,7 @@
       (click)="onConfirm()"
     >
       @if (loading()) {
-        Eliminando...
+        {{ loadingText() }}
       } @else {
         {{ confirmText() }}
       }

@@ -1,3 +1,5 @@
+export type BusinessRole = 'OWNER' | 'EMPLOYEE';
+
 export interface Business {
   id: number;
   name: string;
@@ -13,4 +15,6 @@ export interface Business {
   primaryColor?: string;
   secondaryColor?: string;
   published: boolean;
+  /** Rol del usuario actual en este negocio. */
+  role: BusinessRole;
 }

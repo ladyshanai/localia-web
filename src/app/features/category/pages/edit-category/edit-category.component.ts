@@ -18,7 +18,6 @@ export class EditCategoryComponent implements OnInit {
   private readonly categoryService = inject(CategoryService);
 
   businessId = 0;
-  catalogId = 0;
   categoryId = 0;
 
   readonly loading = signal(true);
@@ -34,12 +33,10 @@ export class EditCategoryComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const businessId = Number(params.get('businessId'));
-      const catalogId = Number(params.get('catalogId'));
       const categoryId = Number(params.get('categoryId'));
 
-      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(catalogId) || catalogId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0) {
+      if (!Number.isInteger(businessId) || businessId <= 0 || !Number.isInteger(categoryId) || categoryId <= 0) {
         this.businessId = 0;
-        this.catalogId = 0;
         this.categoryId = 0;
         this.loadError.set('No pudimos identificar la categoría.');
         this.loading.set(false);
@@ -48,7 +45,6 @@ export class EditCategoryComponent implements OnInit {
       }
 
       this.businessId = businessId;
-      this.catalogId = catalogId;
       this.categoryId = categoryId;
       this.loadError.set(null);
       this.submitError.set(null);
@@ -62,7 +58,7 @@ export class EditCategoryComponent implements OnInit {
     this.loadError.set(null);
 
     this.categoryService
-      .getCategory(this.businessId, this.catalogId, this.categoryId)
+      .getCategory(this.businessId, this.categoryId)
       .subscribe({
         next: (category) => {
           this.form.reset({
@@ -102,15 +98,10 @@ export class EditCategoryComponent implements OnInit {
     const request: UpdateCategoryRequest = { name, description };
 
     this.categoryService
-      .updateCategory(this.businessId, this.catalogId, this.categoryId, request)
+      .updateCategory(this.businessId, this.categoryId, request)
       .subscribe({
         next: () => {
-          this.router.navigate([
-            '/business',
-            this.businessId,
-            'catalogs',
-            this.catalogId,
-          ]);
+          this.router.navigate(['/business', this.businessId, 'menu']);
         },
         error: (err) => {
           console.error('Error actualizando categoría:', err);
@@ -123,11 +114,6 @@ export class EditCategoryComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate([
-      '/business',
-      this.businessId,
-      'catalogs',
-      this.catalogId,
-    ]);
+    this.router.navigate(['/business', this.businessId, 'menu']);
   }
 }

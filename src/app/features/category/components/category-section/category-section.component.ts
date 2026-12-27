@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 
 import { Category } from '../../models/category';
 import { Item } from '../../../item/models/item';
+import { BusinessContextService } from '../../../../core/services/business-context.service';
+import { CategoryService } from '../../services/category.service';
 import { ItemService } from '../../../item/services/item.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 
@@ -15,13 +17,18 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 })
 export class CategorySectionComponent {
   private readonly itemService = inject(ItemService);
+  private readonly categoryService = inject(CategoryService);
   private readonly router = inject(Router);
+  protected readonly isOwner = inject(BusinessContextService).isOwner;
 
   readonly category = input.required<Category>();
   readonly businessId = input.required<number>();
-  readonly catalogId = input.required<number>();
-  readonly currency = input.required<string>();
   readonly editCategory = output<number>();
+  readonly categoryDeleted = output<number>();
+
+  readonly confirmingCategoryDelete = signal(false);
+  readonly categoryDeleteLoading = signal(false);
+  readonly categoryDeleteError = signal<string | null>(null);
 
   readonly items = signal<Item[]>([]);
   readonly loading = signal(true);
@@ -41,22 +48,20 @@ export class CategorySectionComponent {
 
   private readonly reloadEffect = effect(() => {
     const businessId = this.businessId();
-    const catalogId = this.catalogId();
     const categoryId = this.category().id;
 
-    this.loadItems(businessId, catalogId, categoryId);
+    this.loadItems(businessId, categoryId);
   });
 
   loadItems(
     businessId = this.businessId(),
-    catalogId = this.catalogId(),
     categoryId = this.category().id
   ): void {
     this.loading.set(true);
     this.loadError.set(null);
     this.items.set([]);
 
-    this.itemService.getItems(businessId, catalogId, categoryId).subscribe({
+    this.itemService.getItems(businessId, categoryId).subscribe({
       next: (items) => {
         this.items.set(items ?? []);
         this.loading.set(false);
@@ -73,12 +78,39 @@ export class CategorySectionComponent {
     this.editCategory.emit(this.category().id);
   }
 
+  openCategoryDeleteDialog(): void {
+    this.categoryDeleteError.set(null);
+    this.confirmingCategoryDelete.set(true);
+  }
+
+  cancelCategoryDelete(): void {
+    if (this.categoryDeleteLoading()) return;
+    this.confirmingCategoryDelete.set(false);
+    this.categoryDeleteError.set(null);
+  }
+
+  confirmCategoryDelete(): void {
+    if (this.categoryDeleteLoading()) return;
+
+    const categoryId = this.category().id;
+    this.categoryDeleteLoading.set(true);
+    this.categoryDeleteError.set(null);
+
+    this.categoryService.deleteCategory(this.businessId(), categoryId).subscribe({
+      next: () => this.categoryDeleted.emit(categoryId),
+      error: (err) => {
+        console.error('Error eliminando categoría:', err);
+        this.categoryDeleteError.set('No pudimos eliminar la categoría. Intentá de nuevo.');
+        this.categoryDeleteLoading.set(false);
+      },
+    });
+  }
+
   goToCreateItem(): void {
     this.router.navigate([
       '/business',
       this.businessId(),
-      'catalogs',
-      this.catalogId(),
+      'menu',
       'categories',
       this.category().id,
       'items',
@@ -90,8 +122,7 @@ export class CategorySectionComponent {
     this.router.navigate([
       '/business',
       this.businessId(),
-      'catalogs',
-      this.catalogId(),
+      'menu',
       'categories',
       this.category().id,
       'items',
@@ -115,7 +146,6 @@ export class CategorySectionComponent {
     this.itemService
       .updateAvailability(
         this.businessId(),
-        this.catalogId(),
         this.category().id,
         item.id,
         newAvailable
@@ -158,7 +188,7 @@ export class CategorySectionComponent {
     this.featuredError.set(null);
 
     this.itemService
-      .updateFeatured(this.businessId(), this.catalogId(), this.category().id, item.id, newFeatured)
+      .updateFeatured(this.businessId(), this.category().id, item.id, newFeatured)
       .subscribe({
         next: (updated) => {
           this.items.update((current) =>
@@ -201,7 +231,7 @@ export class CategorySectionComponent {
     this.deleteError.set(null);
 
     this.itemService
-      .deleteItem(this.businessId(), this.catalogId(), this.category().id, item.id)
+      .deleteItem(this.businessId(), this.category().id, item.id)
       .subscribe({
         next: () => {
           this.items.update((list) => list.filter((i) => i.id !== item.id));

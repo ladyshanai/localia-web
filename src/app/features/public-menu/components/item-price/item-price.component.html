@@ -1,0 +1,12 @@
+@if (promotionalPrice() !== null) {
+  <s class="original">{{ originalPrice() | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}</s>
+}
+<span class="current" [class.promo]="promotionalPrice() !== null">
+  @if (startingPrice().varies) {
+    <span class="from">Desde</span>
+  }
+  {{ promotionalPrice() ?? originalPrice() | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
+</span>
+@if (item().unit?.trim(); as unit) {
+  <span class="unit">Por {{ unit }}</span>
+}

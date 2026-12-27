@@ -5,8 +5,7 @@ import QRCode from 'qrcode';
 
 import { Business } from '../../models/business';
 import { BusinessService } from '../../services/business.service';
-import { Catalog } from '../../../catalog/models/catalog';
-import { CatalogService } from '../../../catalog/services/catalog.service';
+import { CategoryService } from '../../../category/services/category.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { environment } from '../../../../../environments/environment';
 
@@ -20,12 +19,12 @@ export class BusinessDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly businessService = inject(BusinessService);
-  private readonly catalogService = inject(CatalogService);
+  private readonly categoryService = inject(CategoryService);
 
   businessId: number | null = null;
 
   readonly business = signal<Business | null>(null);
-  readonly catalogs = signal<Catalog[]>([]);
+  readonly categoryCount = signal(0);
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly copySuccess = signal(false);
@@ -34,8 +33,6 @@ export class BusinessDetailComponent implements OnInit {
   readonly publicationError = signal<string | null>(null);
   readonly showUnpublishDialog = signal(false);
 
-  readonly hasCatalogs = computed(() => this.catalogs().length > 0);
-  readonly catalogCount = computed(() => this.catalogs().length);
   readonly publicBusinessUrl = computed(() => {
     const slug = this.business()?.slug ?? '';
     if (!slug) {
@@ -57,7 +54,7 @@ export class BusinessDetailComponent implements OnInit {
       if (!Number.isInteger(businessId) || businessId <= 0) {
         this.businessId = null;
         this.business.set(null);
-        this.catalogs.set([]);
+        this.categoryCount.set(0);
         this.error.set(true);
         this.loading.set(false);
         return;
@@ -82,15 +79,15 @@ export class BusinessDetailComponent implements OnInit {
 
     forkJoin({
       business: this.businessService.getBusinessById(currentBusinessId),
-      catalogs: this.catalogService.getCatalogs(currentBusinessId),
+      categories: this.categoryService.getCategories(currentBusinessId),
     }).subscribe({
-      next: ({ business, catalogs }) => {
+      next: ({ business, categories }) => {
         if (this.businessId !== currentBusinessId) {
           return;
         }
 
         this.business.set(business);
-        this.catalogs.set(catalogs ?? []);
+        this.categoryCount.set(categories?.length ?? 0);
         this.copySuccess.set(false);
         this.updateQrCode();
         this.loading.set(false);
@@ -129,28 +126,12 @@ export class BusinessDetailComponent implements OnInit {
     this.router.navigate(['/business', this.businessId, 'edit']);
   }
 
-  goToCreateCatalog(): void {
+  goToMenu(): void {
     if (this.businessId === null) {
       return;
     }
 
-    this.router.navigate(['/business', this.businessId, 'catalogs', 'create']);
-  }
-
-  goToCatalogList(): void {
-    if (this.businessId === null) {
-      return;
-    }
-
-    this.router.navigate(['/business', this.businessId, 'catalogs']);
-  }
-
-  goToCatalog(catalogId: number): void {
-    if (this.businessId === null) {
-      return;
-    }
-
-    this.router.navigate(['/business', this.businessId, 'catalogs', catalogId]);
+    this.router.navigate(['/business', this.businessId, 'menu']);
   }
 
   publishBusiness(): void {

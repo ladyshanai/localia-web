@@ -15,6 +15,7 @@ export class ConfirmDialogComponent {
   readonly clarification = input<string>();
   readonly confirmText = input<string>('Confirmar');
   readonly cancelText = input<string>('Cancelar');
+  readonly loadingText = input<string>('Eliminando...');
   readonly loading = input<boolean>(false);
 
   readonly confirm = output<void>();
