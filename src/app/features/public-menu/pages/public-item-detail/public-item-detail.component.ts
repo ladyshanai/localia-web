@@ -5,6 +5,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 
 import { OptionGroup } from '../../../item/models/option-group';
+import { ItemOrderFormComponent } from '../../../order/components/item-order-form/item-order-form.component';
+import { CartLine } from '../../../order/models/cart';
+import { CartService } from '../../../order/services/cart.service';
 import { ItemPriceComponent } from '../../components/item-price/item-price.component';
 import { TableBarComponent } from '../../components/table-bar/table-bar.component';
 import { PublicItemDetailResponse, PublicTable } from '../../models/public-menu';
@@ -12,7 +15,7 @@ import { PublicMenuService } from '../../services/public-menu.service';
 
 @Component({
   selector: 'app-public-item-detail',
-  imports: [CurrencyPipe, ItemPriceComponent, TableBarComponent],
+  imports: [CurrencyPipe, ItemPriceComponent, TableBarComponent, ItemOrderFormComponent],
   templateUrl: './public-item-detail.component.html',
   styleUrl: './public-item-detail.component.css',
 })
@@ -20,6 +23,7 @@ export class PublicItemDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly publicMenuService = inject(PublicMenuService);
+  private readonly cart = inject(CartService);
 
   businessSlug = '';
   itemId = 0;
@@ -32,6 +36,7 @@ export class PublicItemDetailComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly notAvailable = signal(false);
   readonly imageFailed = signal(false);
+  readonly cartFull = signal(false);
 
   readonly primaryColor = computed(
     () => this.itemData()?.business.primaryColor || '#4f46e5'
@@ -68,6 +73,7 @@ export class PublicItemDetailComponent implements OnInit {
       const businessSlug = params.get('businessSlug')?.trim() ?? '';
       const itemId = Number(params.get('itemId'));
       this.tableCode = params.get('tableCode');
+      if (this.tableCode) this.cart.open(this.tableCode);
 
       if (
         (!businessSlug && !this.tableCode) ||
@@ -139,6 +145,14 @@ export class PublicItemDetailComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  addToCart(line: CartLine): void {
+    if (this.cart.add(line)) {
+      this.goBackToMenu();
+    } else {
+      this.cartFull.set(true);
+    }
   }
 
   goBackToMenu(): void {

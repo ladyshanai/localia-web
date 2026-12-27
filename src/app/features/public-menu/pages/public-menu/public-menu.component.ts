@@ -3,6 +3,8 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 
+import { CartBarComponent } from '../../../order/components/cart-bar/cart-bar.component';
+import { CartService } from '../../../order/services/cart.service';
 import { ItemPriceComponent } from '../../components/item-price/item-price.component';
 import { TableBarComponent } from '../../components/table-bar/table-bar.component';
 import { PublicMenuResponse, PublicItem, PublicTable } from '../../models/public-menu';
@@ -10,7 +12,7 @@ import { PublicMenuService } from '../../services/public-menu.service';
 
 @Component({
   selector: 'app-public-menu',
-  imports: [ItemPriceComponent, TableBarComponent],
+  imports: [ItemPriceComponent, TableBarComponent, CartBarComponent],
   templateUrl: './public-menu.component.html',
   styleUrl: './public-menu.component.css',
 })
@@ -18,6 +20,7 @@ export class PublicMenuComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly publicMenuService = inject(PublicMenuService);
+  private readonly cart = inject(CartService);
 
   businessSlug = '';
   /** Presente solo si se entró con el QR de una mesa. */
@@ -47,6 +50,7 @@ export class PublicMenuComponent implements OnInit {
     this.route.paramMap.subscribe((params) => {
       const businessSlug = params.get('businessSlug')?.trim() ?? '';
       this.tableCode = params.get('tableCode');
+      if (this.tableCode) this.cart.open(this.tableCode);
 
       if (!businessSlug && !this.tableCode) {
         this.businessSlug = '';

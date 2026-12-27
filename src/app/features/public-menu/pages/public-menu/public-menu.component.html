@@ -190,6 +190,10 @@
 
     </main>
 
+    @if (tableCode) {
+      <app-cart-bar [tableCode]="tableCode" />
+    }
+
     <!-- ====== FOOTER ====== -->
     <footer class="menu-footer">
       <p>Creado con <span class="footer__brand">Localia</span></p>

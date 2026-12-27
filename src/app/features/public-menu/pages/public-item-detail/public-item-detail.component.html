@@ -65,30 +65,38 @@
               </section>
             }
 
-            @for (group of data.item.optionGroups; track group.id) {
-              <section class="content-section" [attr.aria-labelledby]="'group-' + group.id">
-                <h2 class="section-title" [id]="'group-' + group.id">
-                  {{ group.name }}
-                  <span class="option-rule">{{ describeSelection(group) }}</span>
-                </h2>
-                <ul class="option-list">
-                  @for (option of group.options; track option.id) {
-                    <li class="option" [class.option--unavailable]="!option.available">
-                      <span>
-                        {{ option.name }}
-                        @if (!option.available) {
-                          <span class="option-note">No disponible</span>
-                        }
-                      </span>
-                      @if (option.additionalPrice > 0) {
-                        <span class="option-price">
-                          + {{ option.additionalPrice | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
+            @if (tableCode) {
+              <app-item-order-form [item]="data.item" (add)="addToCart($event)" />
+              @if (cartFull()) {
+                <p class="error-message" role="alert">Tu pedido ya tiene el máximo de productos distintos.</p>
+              }
+            } @else {
+              @for (group of data.item.optionGroups; track group.id) {
+                <section class="content-section" [attr.aria-labelledby]="'group-' + group.id">
+                  <h2 class="section-title" [id]="'group-' + group.id">
+                    {{ group.name }}
+                    <span class="option-rule">{{ describeSelection(group) }}</span>
+                  </h2>
+                  <ul class="option-list">
+                    @for (option of group.options; track option.id) {
+                      <li class="option" [class.option--unavailable]="!option.available">
+                        <span>
+                          {{ option.name }}
+                          @if (!option.available) {
+                            <span class="option-note">No disponible</span>
+                          }
                         </span>
-                      }
-                    </li>
-                  }
-                </ul>
-              </section>
+                        @if (option.additionalPrice > 0) {
+                          <span class="option-price">
+                            + {{ option.additionalPrice | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
+                          </span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+              <p class="order-hint">Para pedir, escaneá el QR de tu mesa.</p>
             }
 
             <section class="content-section business-summary" aria-labelledby="business-summary-title">

@@ -32,6 +32,20 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'mesa/:tableCode/pedido',
+    loadComponent: () =>
+      import('./features/order/pages/cart/cart.component').then(
+        (component) => component.CartComponent
+      ),
+  },
+  {
+    path: 'mesa/:tableCode/pedido/:orderCode',
+    loadComponent: () =>
+      import('./features/order/pages/order-detail/order-detail.component').then(
+        (component) => component.OrderDetailComponent
+      ),
+  },
+  {
     path: 'business/:businessId/tables/print',
     canActivate: [authGuard, ownerGuard],
     loadComponent: () =>
