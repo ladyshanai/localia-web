@@ -1,12 +1,14 @@
 import { Component, DestroyRef, OnInit, OnDestroy, inject, signal, HostListener } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
+import { filter, timer } from 'rxjs';
 
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { BusinessService } from '../../../features/business/services/business.service';
 import { PaymentNoticeComponent } from '../../../features/payment/components/payment-notice/payment-notice.component';
 import { BusinessContextService } from '../../services/business-context.service';
+
+const SESSION_CHECK_MS = 10 * 60 * 1000;
 
 @Component({
   selector: 'app-authenticated-layout',
@@ -32,6 +34,10 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadBusinesses();
     this.syncBusinessContextFromUrl();
+
+    timer(0, SESSION_CHECK_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.authService.renewSession());
 
     this.router.events
       .pipe(

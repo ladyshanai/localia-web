@@ -36,6 +36,18 @@
       </div>
     </header>
 
+    @if (isOwner() && !business()?.published && categories().length > 0) {
+      <div class="notice notice--action">
+        <p>Tu negocio no está publicado: tus clientes todavía no pueden ver el menú.</p>
+        <button type="button" class="primary-button" [disabled]="publishing()" (click)="publish()">
+          {{ publishing() ? 'Publicando...' : 'Publicar negocio' }}
+        </button>
+      </div>
+    }
+    @if (publishError()) {
+      <p class="notice notice--error" role="alert">{{ publishError() }}</p>
+    }
+
     @if (categories().length > 0) {
       <div class="category-list">
         @for (category of categories(); track category.id) {

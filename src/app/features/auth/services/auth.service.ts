@@ -7,6 +7,15 @@ import { AuthResponse } from '../models/auth-response';
 import { UserResponse } from '../models/user-response';
 import { GoogleLoginRequest } from '../models/google-login-request';
 
+function needsRenewal(token: string): boolean {
+  try {
+    const { iat, exp } = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return Date.now() / 1000 > (iat + exp) / 2;
+  } catch {
+    return false;
+  }
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -50,6 +59,24 @@ export class AuthService {
       localStorage.removeItem(this.USER_KEY);
       return null;
     }
+  }
+
+  /** Extiende la sesión cuando ya pasó la mitad de su duración. Si falla, sigue valiendo la actual. */
+  renewSession(): void {
+    const token = this.getToken();
+    if (!token || !needsRenewal(token)) {
+      return;
+    }
+
+    this.http.post<{ token: string }>(`${environment.apiUrl}/session/renew`, null).subscribe({
+      next: (response) => {
+        // Pudo salir mientras esperaba la respuesta.
+        if (this.getToken() === token) {
+          localStorage.setItem(this.TOKEN_KEY, response.token);
+        }
+      },
+      error: () => undefined,
+    });
   }
 
   isAuthenticated(): boolean {

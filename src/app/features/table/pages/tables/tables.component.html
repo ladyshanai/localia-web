@@ -25,9 +25,12 @@
       </p>
     }
     @if (!published()) {
-      <p class="notice notice--warning">
-        Tu negocio no está publicado: al escanear un QR, el menú va a figurar como no disponible.
-      </p>
+      <div class="notice notice--warning notice--action">
+        <p>Tu negocio no está publicado: tus clientes todavía no pueden ver el menú.</p>
+        <button type="button" class="primary-button" [disabled]="saving()" (click)="publish()">
+          Publicar negocio
+        </button>
+      </div>
     }
 
     <div class="panel add-panel">
@@ -99,15 +102,17 @@
             } @else {
               <strong class="table-name">{{ table.name }}</strong>
               <div class="actions">
-                <a
-                  class="text-button"
-                  [href]="tableUrl(table)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  [attr.aria-label]="'Ver el menú de ' + table.name"
-                >
-                  Ver menú
-                </a>
+                @if (published()) {
+                  <a
+                    class="text-button"
+                    [href]="tableUrl(table)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [attr.aria-label]="'Ver el menú de ' + table.name"
+                  >
+                    Ver menú
+                  </a>
+                }
                 <button
                   type="button"
                   class="text-button"

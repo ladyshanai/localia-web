@@ -2,77 +2,113 @@
   <header class="page-header">
     <div>
       <h1>Pedidos</h1>
-      <p>Solo aparecen los pedidos con el pago confirmado por Mercado Pago.</p>
+      <p>Los pedidos pagados aparecen solos. Dejá esta pantalla abierta.</p>
     </div>
-    <button type="button" class="secondary-button" [disabled]="loading()" (click)="load()">
-      {{ loading() ? 'Actualizando...' : 'Actualizar' }}
-    </button>
+    @if (sound.active()) {
+      <button type="button" class="secondary-button" (click)="sound.mute()">Silenciar</button>
+    }
   </header>
 
+  @if (!sound.active()) {
+    <div class="notice notice--warning notice--action">
+      <p>El sonido está apagado: los pedidos nuevos no van a sonar.</p>
+      <button type="button" class="primary-button" (click)="sound.enable()">Activar sonido</button>
+    </div>
+  }
+  @if (disconnected() && !loadError()) {
+    <p class="notice notice--error" role="alert">Sin conexión en vivo. Estamos reconectando.</p>
+  }
+  @if (loadError()) {
+    <div class="notice notice--error notice--action" role="alert">
+      <p>No pudimos actualizar los pedidos. Vamos a volver a intentar.</p>
+      <button type="button" class="secondary-button" (click)="retry()">Reintentar ahora</button>
+    </div>
+  }
   @if (actionError(); as message) {
     <p class="notice notice--error" role="alert">{{ message }}</p>
   }
-  @if (loadError()) {
-    <p class="notice notice--error" role="alert">No pudimos cargar los pedidos. Tocá "Actualizar" para reintentar.</p>
-  }
 
-  @if (orders(); as orders) {
-    @for (order of orders; track order.code) {
-      <article class="panel" [attr.aria-label]="'Pedido de ' + order.tableName">
-        <div class="order-header">
-          <h2>{{ order.tableName }}</h2>
-          <span class="badge" [class.badge--off]="order.status === 'CANCELED'">{{ statusNames[order.status] }}</span>
-          <time [attr.datetime]="order.paidAt">{{ order.paidAt | date: 'd/M HH:mm' }}</time>
-        </div>
-
-        @if (order.needsDecision) {
-          <p class="notice notice--warning">
-            El pago se acreditó después de vencer el pedido. {{
-              isOwner() ? 'Aceptalo o devolvé el dinero.' : 'Aceptalo o avisale al dueño para que devuelva el dinero.'
-            }}
-          </p>
-        }
-        @if (order.refundProblem; as problem) {
-          <p class="notice notice--error" role="alert">{{ problem }}</p>
-        } @else if (order.status === 'REFUND_IN_PROGRESS') {
-          <p class="notice notice--warning">Mercado Pago todavía no confirmó la devolución. Seguimos intentando.</p>
-        }
-        @if (order.chargedBack) {
-          <p class="notice notice--error">El cliente desconoció este pago ante su banco. Revisalo en Mercado Pago.</p>
-        }
-
-        <ul>
-          @for (line of order.lines; track $index) {
-            <li>
-              <strong>{{ line.quantity }} × {{ line.name }}</strong>
-              @if (line.options.length > 0) {
-                <span>{{ line.options.join(', ') }}</span>
-              }
-              @if (line.note) {
-                <span class="note">“{{ line.note }}”</span>
-              }
-            </li>
-          }
-        </ul>
-
-        <div class="order-footer">
-          <strong>{{ order.total | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}</strong>
-          <div>
-            @if (canRefund(order)) {
-              <button type="button" class="text-button" [disabled]="saving()" (click)="pendingRefund.set(order)">
-                {{ order.refundProblem ? 'Reintentar devolución' : 'Cancelar y devolver' }}
-              </button>
-            }
-            @if (order.needsDecision) {
-              <button type="button" class="primary-button" [disabled]="saving()" (click)="accept(order)">Aceptar</button>
-            }
+  @if (groups(); as groups) {
+    @for (group of groups; track group.title) {
+      <h2 class="group-title">{{ group.title }}</h2>
+      @for (order of group.orders; track order.code) {
+        <article class="panel" [attr.aria-label]="'Pedido de ' + order.tableName">
+          <div class="order-header">
+            <h3>{{ order.tableName }}</h3>
+            <span
+              class="badge"
+              [class.badge--new]="order.status === 'RECEIVED'"
+              [class.badge--off]="order.status === 'CANCELED' || order.status === 'DELIVERED'"
+            >
+              {{ statusNames[order.status] }}
+            </span>
+            <time [attr.datetime]="order.paidAt">{{ order.paidAt | date: 'd/M HH:mm' }}</time>
           </div>
-        </div>
-      </article>
-    } @empty {
-      <div class="panel">Todavía no hay pedidos pagados.</div>
+
+          @if (order.needsDecision) {
+            <p class="notice notice--warning">
+              El pago se acreditó después de vencer el pedido. {{
+                isOwner() ? 'Aceptalo o devolvé el dinero.' : 'Aceptalo o avisale al dueño para que devuelva el dinero.'
+              }}
+            </p>
+          }
+          @if (order.refundProblem; as problem) {
+            <p class="notice notice--error" role="alert">{{ problem }}</p>
+          } @else if (order.status === 'REFUND_IN_PROGRESS') {
+            <p class="notice notice--warning">Mercado Pago todavía no confirmó la devolución. Seguimos intentando.</p>
+          }
+          @if (order.chargedBack) {
+            <p class="notice notice--error">El cliente desconoció este pago ante su banco. Revisalo en Mercado Pago.</p>
+          }
+
+          <ul>
+            @for (line of order.lines; track $index) {
+              <li>
+                <strong>{{ line.quantity }} × {{ line.name }}</strong>
+                @if (line.options.length > 0) {
+                  <span>{{ line.options.join(', ') }}</span>
+                }
+                @if (line.note) {
+                  <span class="note">“{{ line.note }}”</span>
+                }
+              </li>
+            }
+          </ul>
+
+          <div class="order-footer">
+            <strong>{{ order.total | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}</strong>
+            <div>
+              @if (canRefund(order)) {
+                <button type="button" class="text-button" [disabled]="saving()" (click)="pendingRefund.set(order)">
+                  {{ order.refundProblem ? 'Reintentar devolución' : 'Cancelar y devolver' }}
+                </button>
+              }
+              @if (previousStatus(order); as status) {
+                <button
+                  type="button"
+                  class="text-button text-button--neutral"
+                  [disabled]="saving()"
+                  (click)="changeStatus(order, status)"
+                >
+                  Volver a “{{ statusNames[status] }}”
+                </button>
+              }
+              @if (nextStatus(order); as status) {
+                <button type="button" class="primary-button" [disabled]="saving()" (click)="changeStatus(order, status)">
+                  {{ nextActions[order.status] }}
+                </button>
+              }
+              @if (order.needsDecision) {
+                <button type="button" class="primary-button" [disabled]="saving()" (click)="accept(order)">Aceptar</button>
+              }
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="panel">No hay pedidos en curso.</div>
+      }
     }
-  } @else if (loading()) {
+  } @else if (!loadError()) {
     <div class="panel">Cargando pedidos...</div>
   }
 </section>

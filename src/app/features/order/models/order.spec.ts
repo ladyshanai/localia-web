@@ -29,6 +29,9 @@ describe('order status', () => {
     expect(isWaiting(order('EXPIRED', 'APPROVED'))).toBe(true);
     expect(isWaiting(order('EXPIRED', 'FAILED'))).toBe(false);
     expect(isWaiting(order('REFUND_IN_PROGRESS', 'APPROVED'))).toBe(true);
+    expect(isWaiting(order('RECEIVED', 'APPROVED'))).toBe(true);
+    expect(isWaiting(order('READY', 'APPROVED'))).toBe(true);
+    expect(isWaiting(order('DELIVERED', 'APPROVED'))).toBe(false);
     expect(isWaiting(order('CANCELED', 'REFUNDED'))).toBe(false);
   });
 

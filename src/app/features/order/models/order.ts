@@ -74,7 +74,7 @@ export const canPay = ({ status, paymentStatus }: Order): boolean =>
 
 /** Mientras puede cambiar sin que el cliente haga nada. */
 export const isWaiting = ({ status, paymentStatus }: Order): boolean =>
-  status === 'REFUND_IN_PROGRESS' ||
+  ['RECEIVED', 'IN_PREPARATION', 'READY', 'REFUND_IN_PROGRESS'].includes(status) ||
   (status === 'PENDING_PAYMENT' && paymentStatus !== null) ||
   (status === 'EXPIRED' && (paymentStatus === 'APPROVED' || paymentStatus === 'PROCESSING'));
 

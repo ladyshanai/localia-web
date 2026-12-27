@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -28,6 +29,8 @@ export class MenuComponent implements OnInit {
   readonly categories = signal<Category[]>([]);
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly publishing = signal(false);
+  readonly publishError = signal<string | null>(null);
 
   readonly publicMenuUrl = computed(() => {
     const business = this.business();
@@ -48,6 +51,7 @@ export class MenuComponent implements OnInit {
 
     this.loading.set(true);
     this.loadError.set(null);
+    this.publishError.set(null);
 
     forkJoin({
       business: this.businessService.getBusinessById(businessId),
@@ -66,6 +70,24 @@ export class MenuComponent implements OnInit {
         console.error('Error cargando el menú:', err);
         this.loadError.set('Intentá nuevamente.');
         this.loading.set(false);
+      },
+    });
+  }
+
+  publish(): void {
+    const businessId = this.businessId();
+    this.publishing.set(true);
+    this.publishError.set(null);
+
+    this.businessService.updatePublication(businessId, true).subscribe({
+      next: (business) => {
+        this.publishing.set(false);
+        if (this.businessId() === businessId) this.business.set(business);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.publishing.set(false);
+        if (this.businessId() !== businessId) return;
+        this.publishError.set(error.error?.message ?? 'No pudimos publicar el negocio. Intentá de nuevo.');
       },
     });
   }

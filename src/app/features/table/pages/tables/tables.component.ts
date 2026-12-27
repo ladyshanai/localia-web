@@ -87,6 +87,13 @@ export class TablesComponent implements OnInit {
     });
   }
 
+  protected publish(): void {
+    this.run(this.businessService.updatePublication(this.businessId, true), (business) => {
+      this.published.set(business.published);
+      this.notice.set('Negocio publicado. Tus clientes ya pueden ver el menú.');
+    });
+  }
+
   protected addOne(): void {
     if (this.oneForm.invalid) {
       this.oneForm.markAllAsTouched();

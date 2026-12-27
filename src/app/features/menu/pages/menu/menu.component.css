@@ -117,3 +117,29 @@
     padding: 36px 20px;
   }
 }
+
+.notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fbf3dc;
+  color: #6b4e0b;
+  font-size: 14px;
+}
+
+.notice--action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notice--action p {
+  margin: 0;
+}
+
+.notice--error {
+  background: #fff2f2;
+  color: #a83d3d;
+}

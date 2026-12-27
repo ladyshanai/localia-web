@@ -117,6 +117,18 @@ input:focus-visible {
   color: #6b4e0b;
 }
 
+.notice--action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notice--action p {
+  margin: 0;
+}
+
 .notice--error {
   background: #fff2f2;
   color: #a83d3d;
