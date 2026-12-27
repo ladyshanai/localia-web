@@ -5,11 +5,12 @@ import { filter } from 'rxjs';
 
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { BusinessService } from '../../../features/business/services/business.service';
+import { PaymentNoticeComponent } from '../../../features/payment/components/payment-notice/payment-notice.component';
 import { BusinessContextService } from '../../services/business-context.service';
 
 @Component({
   selector: 'app-authenticated-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, PaymentNoticeComponent],
   templateUrl: './authenticated-layout.component.html',
   styleUrl: './authenticated-layout.component.css',
 })
@@ -137,6 +138,14 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
     return /^\/business\/\d+\/team$/.test(this.router.url);
   }
 
+  protected isOrdersSection(): boolean {
+    return /^\/business\/\d+\/orders$/.test(this.router.url);
+  }
+
+  protected isPaymentsSection(): boolean {
+    return /^\/business\/\d+\/payments$/.test(this.router.url);
+  }
+
   protected getCurrentBusinessId(): number | null {
     return this.selectedBusinessId() ?? this.getBusinessIdFromUrl();
   }
@@ -170,6 +179,22 @@ export class AuthenticatedLayoutComponent implements OnInit, OnDestroy {
 
     if (id !== null) {
       this.router.navigate(['/business', id, 'team']);
+    }
+  }
+
+  protected goToOrders(): void {
+    const id = this.getCurrentBusinessId();
+
+    if (id !== null) {
+      this.router.navigate(['/business', id, 'orders']);
+    }
+  }
+
+  protected goToPayments(): void {
+    const id = this.getCurrentBusinessId();
+
+    if (id !== null) {
+      this.router.navigate(['/business', id, 'payments']);
     }
   }
 

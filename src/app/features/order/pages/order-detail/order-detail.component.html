@@ -1,0 +1,59 @@
+@if (order(); as order) {
+  <app-table-bar [name]="order.tableName" />
+
+  <main class="order-page">
+    <h1>Tu pedido en {{ order.businessName }}</h1>
+
+    @if (status(); as status) {
+      <div class="status" [class]="'status--' + status.tone" role="status">
+        <strong>{{ status.title }}</strong>
+        <span>{{ status.detail }}</span>
+      </div>
+    }
+
+    <ul class="order-lines">
+      @for (line of order.lines; track $index) {
+        <li class="line-main">
+          <div class="line-info">
+            <strong>{{ line.quantity }} × {{ line.name }}</strong>
+            @if (line.options.length > 0) {
+              <span class="muted">{{ line.options.join(', ') }}</span>
+            }
+            @if (line.note) {
+              <span class="muted">“{{ line.note }}”</span>
+            }
+          </div>
+          <strong class="line-price">
+            {{ line.total | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
+          </strong>
+        </li>
+      }
+    </ul>
+
+    <p class="order-total">
+      <span>Total</span>
+      <strong>{{ order.total | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}</strong>
+    </p>
+
+    @if (payError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+    @if (payable()) {
+      <button type="button" class="confirm" [disabled]="paying()" (click)="pay()">
+        {{ paying() ? 'Abriendo Mercado Pago...' : 'Pagar con Mercado Pago' }}
+      </button>
+      <p class="muted deadline">Tenés tiempo hasta las {{ order.expiresAt | date: 'HH:mm' }}.</p>
+    }
+
+    <a class="back-link" [routerLink]="['/mesa', tableCode]">← Volver al menú</a>
+  </main>
+} @else {
+  <main class="order-page">
+    @if (error(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+      <button type="button" class="secondary-button" (click)="load()">Reintentar</button>
+    } @else {
+      <p role="status">Cargando tu pedido...</p>
+    }
+  </main>
+}

@@ -1,0 +1,110 @@
+<section class="payments-page">
+  <header>
+    <h1>Cobros</h1>
+    <p>El dinero de cada pedido va directo a tu cuenta de Mercado Pago.</p>
+  </header>
+
+  @if (actionError(); as message) {
+    <p class="notice notice--error" role="alert">{{ message }}</p>
+  }
+
+  @if (settings(); as settings) {
+    @if (settings.testMode) {
+      <p class="notice notice--warning">Modo de desarrollo: los pagos son de prueba y no mueven dinero real.</p>
+    }
+
+    <div class="panel">
+      <h2>Mercado Pago</h2>
+
+      @if (settings.connected && !settings.needsReconnection) {
+        <p class="state"><span class="dot"></span>Conectado. Ya podés recibir pedidos.</p>
+      } @else if (settings.connected) {
+        <p class="notice notice--error">
+          @if (settings.acceptsOrders) {
+            No pudimos renovar el permiso. Volvé a conectar tu cuenta para no dejar de recibir pedidos.
+          } @else {
+            Mercado Pago ya no autoriza a Localia: no estás recibiendo pedidos. Volvé a conectar tu cuenta.
+          }
+        </p>
+      } @else {
+        <p>
+          Hasta que conectes tu cuenta, tus clientes pueden ver el menú, pero no pedir. Vas a ir a Mercado Pago para
+          autorizar a Localia: no nos das tu contraseña.
+        </p>
+      }
+
+      @if (!settings.connected || settings.needsReconnection) {
+        @if (settings.available) {
+          <label class="accept">
+            <input type="checkbox" [checked]="accepted()" (change)="accepted.set(!accepted())" />
+            <span>
+              @if (daysLeft() === null) {
+                Acepto la prueba de 2 meses sin comisión de Localia, que empieza hoy y es por única vez. Al terminar,
+                Localia cobra el {{ settings.commissionPercent | number: '1.0-2' : 'es-AR' }}% de cada pedido pagado.
+              } @else {
+                Acepto que Localia cobre el
+                {{ settings.commissionPercent | number: '1.0-2' : 'es-AR' }}% de cada pedido pagado{{
+                  daysLeft() ? ' cuando termine la prueba' : ''
+                }}.
+              }
+              La comisión propia de Mercado Pago se cobra siempre.
+            </span>
+          </label>
+          <button type="button" class="primary-button" [disabled]="!accepted() || saving()" (click)="connect()">
+            {{ saving() ? 'Conectando...' : settings.connected ? 'Volver a conectar' : 'Conectar Mercado Pago' }}
+          </button>
+        } @else {
+          <p class="notice notice--warning">La conexión con Mercado Pago todavía no está disponible.</p>
+        }
+      }
+
+      @if (settings.connected) {
+        <button type="button" class="text-button" (click)="confirmingDisconnection.set(true)">
+          Desconectar Mercado Pago
+        </button>
+      }
+    </div>
+
+    @if (settings.trialEndsAt; as endsAt) {
+      <div class="panel">
+        <h2>Comisión de Localia</h2>
+        @if (daysLeft()) {
+          <p>
+            <strong>Estás en la prueba sin comisión</strong> hasta el
+            {{ endsAt | date: "d/M/yyyy 'a las' HH:mm" }} ({{ daysLeft() === 1 ? 'queda 1 día' : 'quedan ' + daysLeft() + ' días' }}).
+          </p>
+          <p>
+            Después, los pedidos nuevos pagan el
+            {{ settings.commissionPercent | number: '1.0-2' : 'es-AR' }}%. No tenés que cambiar nada.
+          </p>
+        } @else {
+          <p>
+            <strong>{{ settings.commissionPercent | number: '1.0-2' : 'es-AR' }}% de cada pedido pagado.</strong>
+            La prueba terminó el {{ endsAt | date: 'd/M/yyyy' }}.
+          </p>
+        }
+        <p class="muted">La comparten todos tus locales. La comisión de Mercado Pago va aparte.</p>
+      </div>
+    }
+  } @else if (loadError()) {
+    <div class="panel">
+      <p>No pudimos cargar tus cobros.</p>
+      <button type="button" class="secondary-button" (click)="load()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="panel">Cargando...</div>
+  }
+</section>
+
+@if (confirmingDisconnection()) {
+  <app-confirm-dialog
+    title="Desconectar Mercado Pago"
+    message="Este local va a dejar de recibir pedidos. El menú se sigue viendo."
+    clarification="Conservamos el permiso solo para devolver pedidos ya pagados. Para quitarlo del todo, hacelo desde tu cuenta de Mercado Pago."
+    confirmText="Desconectar"
+    loadingText="Desconectando..."
+    [loading]="saving()"
+    (confirm)="disconnect()"
+    (cancel)="confirmingDisconnection.set(false)"
+  />
+}

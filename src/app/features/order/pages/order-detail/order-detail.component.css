@@ -1,0 +1,27 @@
+.status {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.875rem;
+}
+
+.status--ok {
+  background: #edf5e8;
+  color: #2f4a1d;
+}
+
+.status--warning {
+  background: #fbf3dc;
+  color: #6b4e0b;
+}
+
+.status--error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.deadline {
+  margin: 0.75rem 0;
+  text-align: center;
+}

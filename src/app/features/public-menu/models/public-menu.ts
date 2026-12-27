@@ -42,6 +42,8 @@ export interface PublicMenuResponse {
 export interface PublicTable {
   name: string;
   businessSlug: string;
+  /** false si el local no puede cobrar: se ve el menú, pero no se puede pedir. */
+  acceptsOrders: boolean;
 }
 
 export interface PublicItemDetailResponse {

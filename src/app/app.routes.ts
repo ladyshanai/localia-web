@@ -115,6 +115,28 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'business/:businessId/orders',
+        loadComponent: () =>
+          import('./features/order/pages/business-orders/business-orders.component').then(
+            (component) => component.BusinessOrdersComponent
+          ),
+      },
+      {
+        path: 'business/:businessId/payments',
+        canActivate: [ownerGuard],
+        loadComponent: () =>
+          import('./features/payment/pages/payment-settings/payment-settings.component').then(
+            (component) => component.PaymentSettingsComponent
+          ),
+      },
+      {
+        path: 'mercado-pago/conexion',
+        loadComponent: () =>
+          import('./features/payment/pages/connection-return/connection-return.component').then(
+            (component) => component.ConnectionReturnComponent
+          ),
+      },
+      {
         path: 'business/:businessId/menu/categories/create',
         canActivate: [ownerGuard],
         loadComponent: () =>

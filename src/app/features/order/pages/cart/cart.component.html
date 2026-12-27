@@ -1,0 +1,103 @@
+@if (tableName(); as name) {
+  <app-table-bar [name]="name" />
+}
+
+<main class="order-page">
+  <a class="back-link" [routerLink]="['/mesa', tableCode]">← Seguir eligiendo</a>
+  <h1>Tu pedido</h1>
+
+  @if (cart.lines().length === 0) {
+    <p class="muted">Todavía no agregaste productos.</p>
+  } @else {
+    <ul class="order-lines">
+      @for (line of cart.lines(); track $index) {
+        @let priced = quote()?.lines?.[$index];
+        <li>
+          <div class="line-main">
+            <div class="line-info">
+              <strong>{{ line.name }}</strong>
+              @if (line.optionNames.length > 0) {
+                <span class="muted">{{ line.optionNames.join(', ') }}</span>
+              }
+              @if (line.note) {
+                <span class="muted">“{{ line.note }}”</span>
+              }
+              @if (priced?.problem; as problem) {
+                <span class="problem" role="alert">{{ problem }} Quitalo para continuar.</span>
+              }
+            </div>
+            <strong class="line-price">
+              @if (priced && priced.total !== null) {
+                {{ priced.total | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
+              }
+            </strong>
+          </div>
+          <div class="line-actions">
+            <div class="quantity" role="group" [attr.aria-label]="'Cantidad de ' + line.name">
+              <button
+                type="button"
+                aria-label="Quitar uno"
+                [disabled]="line.quantity <= 1 || sending()"
+                (click)="setQuantity($index, line.quantity - 1)"
+              >
+                −
+              </button>
+              <span>{{ line.quantity }}</span>
+              <button
+                type="button"
+                aria-label="Agregar uno"
+                [disabled]="line.quantity >= maxQuantity || sending()"
+                (click)="setQuantity($index, line.quantity + 1)"
+              >
+                +
+              </button>
+            </div>
+            <button
+              type="button"
+              class="remove"
+              [attr.aria-label]="'Quitar ' + line.name"
+              [disabled]="sending()"
+              (click)="remove($index)"
+            >
+              Quitar
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (orderError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @if (!acceptsOrders()) {
+      <p class="alert" role="alert">Este local no está recibiendo pedidos por Localia. Pedile al personal.</p>
+    } @else if (quoteError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+      <button type="button" class="secondary-button" (click)="updateQuote()">Reintentar</button>
+    } @else {
+      <p class="order-total" aria-live="polite">
+        <span>Total</span>
+        <strong>
+          @if (quote(); as quote) {
+            {{ quote.total | currency: 'ARS' : '$' : '1.0-2' : 'es-AR' }}
+          } @else {
+            Calculando...
+          }
+        </strong>
+      </p>
+      @if (quote(); as quote) {
+        <button
+          type="button"
+          class="confirm"
+          [disabled]="sending() || hasProblems(quote)"
+          (click)="confirm(quote)"
+        >
+          {{ sending() ? 'Confirmando...' : 'Confirmar y pagar' }}
+        </button>
+      } @else {
+        <button type="button" class="confirm" disabled>Confirmar y pagar</button>
+      }
+    }
+  }
+</main>

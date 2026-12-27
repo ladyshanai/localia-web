@@ -191,6 +191,23 @@
         Menú
       </button>
 
+      <button
+        type="button"
+        class="nav-item"
+        [class.active]="isOrdersSection()"
+        [disabled]="selectedBusinessId() === null || businesses().length === 0"
+        (click)="goToOrders()"
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+            <path d="M9 8h6" />
+            <path d="M9 12h6" />
+          </svg>
+        </span>
+        Pedidos
+      </button>
+
       @if (isOwner()) {
         <button
           type="button"
@@ -225,6 +242,22 @@
             </svg>
           </span>
           Equipo
+        </button>
+
+        <button
+          type="button"
+          class="nav-item"
+          [class.active]="isPaymentsSection()"
+          (click)="goToPayments()"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 6h18v12H3z" />
+              <path d="M3 10h18" />
+              <path d="M7 14.5h4" />
+            </svg>
+          </span>
+          Cobros
         </button>
       }
     </nav>
@@ -270,6 +303,9 @@
   </aside>
 
   <main class="main-content">
+    @if (isOwner() && selectedBusinessId(); as businessId) {
+      <app-payment-notice [businessId]="businessId" />
+    }
     <router-outlet />
   </main>
 </div>

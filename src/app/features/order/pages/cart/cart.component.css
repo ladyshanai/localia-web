@@ -1,0 +1,46 @@
+.line-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d1d5db;
+  border-radius: 9999px;
+}
+
+.quantity button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.3rem;
+}
+
+.quantity button:disabled {
+  opacity: 0.35;
+}
+
+.quantity span {
+  min-width: 1.6rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.remove {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #b91c1c;
+  font: inherit;
+  font-weight: 600;
+}
+
+.line-info .problem {
+  color: #b91c1c;
+  font-weight: 600;
+}

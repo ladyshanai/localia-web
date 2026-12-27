@@ -313,3 +313,11 @@
   .item-row__image-wrapper { width: 96px; height: 96px; }
   .item-row { padding: 0.78rem; }
 }
+
+.view-only {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: #fbf3dc;
+  color: #6b4e0b;
+  text-align: center;
+}

@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+
+.orders-page {
+  width: min(760px, calc(100% - 60px));
+  margin: 0 auto;
+  padding: 46px 0 80px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.page-header p {
+  margin: 12px 0 0;
+  color: var(--localia-text-muted);
+}
+
+.panel {
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  border: 1px solid #e4e7df;
+  border-radius: 18px;
+  background: white;
+}
+
+.order-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #edf5e8;
+  color: var(--localia-green-dark);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge--off {
+  background: #eeeeea;
+  color: #55584f;
+}
+
+time {
+  margin-left: auto;
+  color: var(--localia-text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+ul {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+li span {
+  color: var(--localia-text-muted);
+  font-size: 14px;
+}
+
+li .note {
+  color: inherit;
+  font-weight: 600;
+}
+
+.order-footer,
+.order-footer div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notice {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.notice--warning {
+  background: #fbf3dc;
+  color: #6b4e0b;
+}
+
+.notice--error {
+  background: #fff2f2;
+  color: #a83d3d;
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a83d3d;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 650px) {
+  .orders-page {
+    width: calc(100% - 32px);
+    padding-top: 25px;
+  }
+
+  .page-header {
+    flex-direction: column;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+}

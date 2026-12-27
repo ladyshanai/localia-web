@@ -20,6 +20,9 @@
   } @else if (menuData(); as data) {
     @if (table(); as table) {
       <app-table-bar [name]="table.name" />
+      @if (!table.acceptsOrders) {
+        <p class="view-only">Por ahora este menú es solo para mirar. Hacé tu pedido al personal.</p>
+      }
     }
 
     <!-- ====== HERO HEADER ====== -->
@@ -190,7 +193,7 @@
 
     </main>
 
-    @if (tableCode) {
+    @if (tableCode && table()?.acceptsOrders) {
       <app-cart-bar [tableCode]="tableCode" />
     }
 

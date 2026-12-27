@@ -65,7 +65,7 @@
               </section>
             }
 
-            @if (tableCode) {
+            @if (tableCode && table()?.acceptsOrders) {
               <app-item-order-form [item]="data.item" (add)="addToCart($event)" />
               @if (cartFull()) {
                 <p class="error-message" role="alert">Tu pedido ya tiene el máximo de productos distintos.</p>
